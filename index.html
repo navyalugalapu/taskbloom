@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskBloom - Daily Task Manager</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS File -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+
+            <div class="logo">
+                <h2>TaskBloom</h2>
+                <span>Organize your day</span>
+            </div>
+
+            <nav class="navbar">
+                <a href="#home">Home</a>
+                <a href="#tasks">My Tasks</a>
+            </nav>
+
+        </header>
+
+
+        <!-- Welcome Section -->
+        <section class="welcome-section" id="home">
+
+            <h1>Hello, Welcome!</h1>
+
+            <p>
+                Plan your day, organize your tasks
+                and achieve your goals.
+            </p>
+
+        </section>
+
+
+        <!-- Task Statistics -->
+        <section class="statistics">
+
+            <div class="stat-card">
+                <h3 id="total-count">0</h3>
+                <p>Total Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="completed-count">0</h3>
+                <p>Completed</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="pending-count">0</h3>
+                <p>Pending</p>
+            </div>
+
+        </section>
+
+
+        <!-- Add Task Section -->
+        <section class="add-task-section">
+
+            <h2>Add a New Task</h2>
+
+            <div class="task-input-container">
+
+                <input type="text" id="task-input" placeholder="Enter your task here...">
+
+                <button id="add-task-btn">
+                    + Add Task
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- Task List Section -->
+        <section class="task-section" id="tasks">
+
+            <div class="task-heading">
+                <h2>My Daily Tasks</h2>
+            </div>
+
+
+            <!-- Task Filters -->
+            <div class="filter-buttons">
+
+                <button class="filter-btn active" data-filter="all">
+                    All
+                </button>
+
+                <button class="filter-btn" data-filter="pending">
+                    Pending
+                </button>
+
+                <button class="filter-btn" data-filter="completed">
+                    Completed
+                </button>
+
+            </div>
+
+
+            <!-- Task List -->
+            <div id="task-list">
+
+                <!-- JavaScript will display tasks here -->
+
+            </div>
+
+
+            <!-- Empty Message -->
+            <div id="empty-message">
+                <h3>No tasks yet!</h3>
+                <p>Add your first task and start being productive.</p>
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="footer">
+
+            <p>TaskBloom | Make Every Day Productive</p>
+
+        </footer>
+
+    </div>
+
+
+    <!-- JavaScript File -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
