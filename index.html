@@ -1,307 +1,296 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskBloom | My Productivity Garden</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskBloom | My Productivity Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&family=Sacramento&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
-
 <body>
 
 <header class="topbar">
-    <a href="#home" class="brand">TaskBloom 🪷</a>
+  <a class="brand" href="#home">✿ TaskBloom</a>
 
-    <nav class="nav-links">
-        <a href="#home">Home</a>
-        <a href="#tasks">Tasks</a>
-        <a href="#board">Board</a>
-        <a href="#calendar">Calendar</a>
-        <a href="#habits">Habits</a>
-        <a href="#planner">Planner</a>
-        <a href="#notes">Notes</a>
-        <a href="#more">More</a>
-    </nav>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#tasks">Tasks</a>
+    <a href="#board">Board</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#habits">Habits</a>
+    <a href="#planner">Planner</a>
+    <a href="#notes">Notes</a>
+    <a href="#goals">Goals</a>
+    <a href="#insights">Insights</a>
+  </nav>
+
+  <div class="theme-wrap">
+    <span>✦ Theme</span>
+    <select id="theme" aria-label="Choose website theme">
+      <option value="default">Midnight Rose</option>
+      <option value="lavender">Lavender Dream</option>
+      <option value="peach">Peach Cream</option>
+      <option value="light">Cotton Candy</option>
+      <option value="mint">Mint Garden</option>
+    </select>
+  </div>
 </header>
 
-<main class="container">
+<main class="container" id="home">
 
-    <!-- HOME -->
-    <section id="home" class="hero">
-        <div>
-            <p class="eyebrow">YOUR LITTLE PRODUCTIVITY SPACE ✨</p>
-            <h1>Grow your dreams, one task at a time.</h1>
-            <p>Plan your day, build good habits and celebrate every little achievement.</p>
-            <a href="#tasks" class="btn primary">Start Planning ♡</a>
+  <section class="hero">
+    <div>
+      <small>YOUR COZY PRODUCTIVITY SPACE</small>
+      <h1 id="welcome">Make today bloom.</h1>
+      <p>Plan a little, focus a little, and celebrate every little win. 🌷</p>
+      <span id="today"></span>
+    </div>
+    <div class="hero-art">🪷 ✨ 🌸</div>
+  </section>
+
+  <section class="stats">
+    <article><span>☑️</span><p>Total tasks</p><b id="total">0</b></article>
+    <article><span>🌸</span><p>Completed</p><b id="completed">0</b></article>
+    <article><span>🔥</span><p>Daily streak</p><b id="streak">0 days</b></article>
+    <article><span>⭐</span><p>Bloom points</p><b id="xp">0 XP</b></article>
+  </section>
+
+  <section class="panel motivation">
+    <div>
+      <small>DAILY REMINDER</small>
+      <h2 id="quote">Small steps still move you forward. 🌱</h2>
+    </div>
+    <button id="newQuote" class="soft">New quote</button>
+  </section>
+
+  <section id="tasks">
+    <header class="section-title">
+      <div>
+        <small>YOUR TO-DO SPACE</small>
+        <h2>Task garden 🌷</h2>
+        <p>Break big goals into tiny steps.</p>
+      </div>
+    </header>
+
+    <div class="panel">
+      <form id="taskForm" class="formgrid">
+        <label class="wide">Task name
+          <input id="taskName" required placeholder="e.g. Complete DBMS assignment">
+        </label>
+
+        <label>Category
+          <select id="category">
+            <option>Study</option><option>Personal</option>
+            <option>Work</option><option>Health</option><option>Other</option>
+          </select>
+        </label>
+
+        <label>Priority
+          <select id="priority">
+            <option>Medium</option><option>High</option><option>Low</option>
+          </select>
+        </label>
+
+        <label>Due date
+          <input id="due" type="date">
+        </label>
+
+        <label>Reminder
+          <input id="reminder" type="datetime-local">
+        </label>
+
+        <label class="wide">Subtasks <small>(one per line)</small>
+          <textarea id="subtasks" rows="2" placeholder="Read chapter&#10;Make notes&#10;Revise"></textarea>
+        </label>
+
+        <button class="primary wide">＋ Add task</button>
+      </form>
+
+      <div class="toolbar">
+        <input id="search" placeholder="⌕ Search tasks or subtasks...">
+        <select id="filter">
+          <option value="all">All tasks</option>
+          <option value="pending">Pending</option>
+          <option value="done">Completed</option>
+        </select>
+      </div>
+
+      <div id="taskList" class="stack"></div>
+      <p id="empty" class="empty">Your task garden is waiting for its first seed. 🌱</p>
+    </div>
+  </section>
+
+  <section id="board">
+    <header class="section-title">
+      <div><small>SEE YOUR PROGRESS</small><h2>Kanban board 🗂️</h2></div>
+    </header>
+    <div class="kanban">
+      <article><h3>🌱 To do</h3><div id="todo"></div></article>
+      <article><h3>🌼 In progress</h3><div id="doing"></div></article>
+      <article><h3>🌸 Done</h3><div id="done"></div></article>
+    </div>
+  </section>
+
+  <section id="calendar">
+    <header class="section-title row">
+      <div><small>PLAN AHEAD</small><h2>Calendar 🗓️</h2><p>Activity days glow softly.</p></div>
+      <div>
+        <button id="prev" class="soft">←</button>
+        <b id="month"></b>
+        <button id="next" class="soft">→</button>
+      </div>
+    </header>
+    <div class="panel">
+      <div class="weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+        <span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div id="calendarGrid" class="calendar"></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+
+    <section id="pomodoro">
+      <header class="section-title"><div><small>FOCUS TIME</small><h2>Pomodoro 🍅</h2></div></header>
+      <div class="panel center">
+        <div class="modes">
+          <button data-min="25" class="active">Focus</button>
+          <button data-min="5">Short break</button>
+          <button data-min="15">Long break</button>
         </div>
-        <div class="flower">🌷</div>
+        <div id="clock">25:00</div>
+        <p id="timerStatus">One thing at a time. You’ve got this!</p>
+        <button id="start" class="primary">Start</button>
+        <button id="reset" class="soft">Reset</button>
+        <p><button id="sound" class="soft">♫ Focus sound: Off</button></p>
+      </div>
     </section>
 
-    <!-- STATISTICS -->
-    <section class="stats">
-        <article class="stat-card">
-            <h3 id="total-count">0</h3>
-            <p>Total Tasks</p>
-        </article>
-        <article class="stat-card">
-            <h3 id="completed-count">0</h3>
-            <p>Completed</p>
-        </article>
-        <article class="stat-card">
-            <h3 id="pending-count">0</h3>
-            <p>Pending</p>
-        </article>
-        <article class="stat-card">
-            <h3 id="streak-count">0 🔥</h3>
-            <p>Daily Streak</p>
-        </article>
-        <article class="stat-card">
-            <h3 id="xp-count">0</h3>
-            <p>Total XP</p>
-        </article>
-        <article class="stat-card">
-            <h3 id="level-count">1</h3>
-            <p>Level</p>
-        </article>
-    </section>
-
-    <!-- SEARCH -->
-    <section class="panel full-width" id="search-section">
-        <h2>🔍 Find your tasks</h2>
-        <form id="search-form" class="search-section">
-            <input id="search-input" placeholder="Search tasks or subtasks..." />
-            <button class="primary" type="submit">Search</button>
-            <button type="button" id="clear-search">Clear</button>
+    <section id="habits">
+      <header class="section-title"><div><small>TINY DAILY WINS</small><h2>Habit tracker 🌿</h2></div></header>
+      <div class="panel">
+        <form id="habitForm" class="inline">
+          <input id="habitName" required placeholder="Add a habit...">
+          <button class="primary">Add</button>
         </form>
-        <div id="search-results" hidden></div>
+        <div id="habitsList" class="stack"></div>
+      </div>
     </section>
 
-    <!-- TASK MANAGER -->
-    <section id="tasks" class="panel full-width">
-        <h2>📝 My Task Manager</h2>
-        <p>Create your main task and add smaller subtasks under it.</p>
-
-        <form id="task-form">
-            <label for="task-title">Main task</label>
-            <input id="task-title" required placeholder="What do you want to complete?" />
-
-            <div class="form-row">
-                <div>
-                    <label for="task-priority">Priority</label>
-                    <select id="task-priority">
-                        <option>Low</option>
-                        <option selected>Medium</option>
-                        <option>High</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="task-category">Category</label>
-                    <select id="task-category">
-                        <option>Study</option>
-                        <option>Personal</option>
-                        <option>Work</option>
-                        <option>Health</option>
-                        <option>Other</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="task-date">Due date</label>
-                    <input id="task-date" type="date" />
-                </div>
-            </div>
-
-            <label for="task-subtasks">Subtasks (one per line)</label>
-            <textarea id="task-subtasks" placeholder="Read chapter 1&#10;Prepare notes&#10;Practice questions"></textarea>
-
-            <button type="submit" class="primary">+ Add New Task</button>
+    <section id="planner">
+      <header class="section-title"><div><small>MAKE ROOM FOR WHAT MATTERS</small><h2>Daily planner ⏰</h2></div></header>
+      <div class="panel">
+        <form id="planForm" class="inline">
+          <input id="planTime" type="time" required>
+          <input id="planText" required placeholder="Activity">
+          <button class="primary">Add</button>
         </form>
-
-        <div class="task-toolbar">
-            <h3>My Tasks</h3>
-            <select id="task-filter">
-                <option value="all">All Tasks</option>
-                <option value="pending">Pending</option>
-                <option value="completed">Completed</option>
-            </select>
-        </div>
-
-        <div id="task-list" class="task-list"></div>
+        <div id="plans" class="stack"></div>
+      </div>
     </section>
 
-    <!-- KANBAN -->
-    <section id="board" class="panel full-width">
-        <h2>📌 Kanban Board</h2>
-        <p>Organise your work according to its current status.</p>
-        <div id="kanban-board" class="kanban-board">
-            <div class="kanban-column">
-                <h3>🌸 To Do</h3>
-                <div id="todo-list"></div>
-            </div>
-            <div class="kanban-column">
-                <h3>💜 In Progress</h3>
-                <div id="doing-list"></div>
-            </div>
-            <div class="kanban-column">
-                <h3>🌿 Completed</h3>
-                <div id="done-list"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CALENDAR -->
-    <section id="calendar" class="panel">
-        <h2>🗓️ My Calendar</h2>
-        <div class="row calendar-controls">
-            <button id="prev-month">←</button>
-            <h3 id="month-label"></h3>
-            <button id="next-month">→</button>
-        </div>
-        <div id="calendar-grid" class="calendar-grid"></div>
-        <p class="hint">Pink = progress · Green = all tasks completed</p>
-    </section>
-
-    <!-- HABITS -->
-    <section id="habits" class="panel">
-        <h2>🌱 Habit Tracker</h2>
-        <form id="habit-form">
-            <input id="habit-name" required placeholder="Add a new habit..." />
-            <button class="primary">Add Habit</button>
+    <section id="notes">
+      <header class="section-title"><div><small>SAVE YOUR THOUGHTS</small><h2>Quick notes 📝</h2></div></header>
+      <div class="panel">
+        <form id="noteForm">
+          <input id="noteTitle" required placeholder="Note title">
+          <textarea id="noteText" required placeholder="Write a note..."></textarea>
+          <button class="primary">Save note</button>
         </form>
-        <div id="habit-list"></div>
+        <div id="notesList" class="stack"></div>
+      </div>
     </section>
 
-    <!-- DAILY PLANNER -->
-    <section id="planner" class="panel">
-        <h2>⏰ Daily Planner</h2>
-        <form id="planner-form">
-            <input id="planner-time" type="time" required />
-            <input id="planner-task" required placeholder="Your activity..." />
-            <button class="primary">Add Plan</button>
+    <section id="goals">
+      <header class="section-title"><div><small>DREAM IT, THEN DO IT</small><h2>Goal tracker 🎯</h2></div></header>
+      <div class="panel">
+        <form id="goalForm" class="inline">
+          <input id="goalText" required placeholder="A goal you want to reach">
+          <button class="primary">Add goal</button>
         </form>
-        <div id="planner-list"></div>
+        <div id="goalsList" class="stack"></div>
+      </div>
     </section>
 
-    <!-- NOTES -->
-    <section id="notes" class="panel">
-        <h2>📒 Quick Notes</h2>
-        <form id="note-form">
-            <input id="note-title" required placeholder="Note title" />
-            <textarea id="note-content" required placeholder="Write your thoughts..."></textarea>
-            <button class="primary">Save Note</button>
-        </form>
-        <div id="notes-list"></div>
-    </section>
-
-    <!-- GOALS -->
-    <section id="goals" class="panel">
-        <h2>🎯 Goal Tracker</h2>
-        <form id="goal-form">
-            <input id="goal-name" required placeholder="Your goal..." />
-            <button class="primary">Add Goal</button>
-        </form>
-        <div id="goals-list"></div>
-    </section>
-
-    <!-- MOOD -->
-    <section id="mood" class="panel">
-        <h2>🌈 How are you feeling today?</h2>
-        <div class="mood-options">
-            <button type="button" data-mood="Happy">😊</button>
-            <button type="button" data-mood="Calm">😌</button>
-            <button type="button" data-mood="Excited">🤩</button>
-            <button type="button" data-mood="Tired">😴</button>
-            <button type="button" data-mood="Sad">🥺</button>
+    <section id="mood">
+      <header class="section-title"><div><small>CHECK IN WITH YOURSELF</small><h2>Mood tracker 🌈</h2></div></header>
+      <div class="panel">
+        <p>How are you feeling today?</p>
+        <div id="moods" class="moods">
+          <button data-mood="Happy">😊</button>
+          <button data-mood="Calm">😌</button>
+          <button data-mood="Okay">🙂</button>
+          <button data-mood="Tired">😴</button>
+          <button data-mood="Stressed">🥺</button>
         </div>
-        <p id="mood-message">Choose your mood for today.</p>
+        <p id="moodText">Your feelings matter. Be kind to yourself. 💗</p>
+      </div>
     </section>
 
-    <!-- FOCUS MUSIC -->
-    <section id="music" class="panel">
-        <h2>🎵 Focus Corner</h2>
-        <p>Relaxing sounds generated in your browser.</p>
-        <div class="row">
-            <button id="rain-sound">🌧️ Rain Sound</button>
-            <button id="focus-sound">🎶 Focus Tone</button>
-            <button id="stop-sound">⏹ Stop</button>
-        </div>
-        <p id="sound-status">Sound is off.</p>
+    <section id="insights">
+      <header class="section-title"><div><small>LOOK HOW FAR YOU'VE COME</small><h2>Weekly report 📊</h2></div></header>
+      <div class="panel report">
+        <div>Completed this week <b id="weekDone">0</b></div>
+        <div>Completion rate <b id="weekRate">0%</b></div>
+        <div>Habits checked today <b id="weekHabits">0</b></div>
+      </div>
     </section>
 
-    <!-- REPORTS -->
-    <section id="reports" class="panel">
-        <h2>📊 Weekly Reports</h2>
-        <div id="weekly-report"></div>
-    </section>
-
-    <!-- REWARDS -->
-    <section id="rewards" class="panel">
-        <h2>🏆 XP & Rewards</h2>
-        <h3 id="reward-level">Level 1</h3>
-        <p id="reward-xp">0 XP earned</p>
-        <div class="progress-bar">
-            <span id="xp-progress" style="width:0%"></span>
-        </div>
-        <h3>Achievement Badges</h3>
+    <section id="rewards">
+      <header class="section-title"><div><small>CELEBRATE YOUR EFFORT</small><h2>XP & rewards 🏆</h2></div></header>
+      <div class="panel">
+        <b id="level">Level 1</b>
+        <p id="xpText">0 XP</p>
+        <div class="progress"><span id="xpBar"></span></div>
         <div id="badges" class="badges"></div>
+      </div>
     </section>
 
-    <!-- STUDY ASSISTANT -->
-    <section id="assistant" class="panel">
-        <h2>🤖 Study Assistant</h2>
-        <p>Get a simple suggestion based on your pending tasks.</p>
-        <button id="study-suggestion" class="primary">Suggest My Next Step</button>
-        <p id="assistant-answer">Your study suggestions will appear here.</p>
+    <section id="assistant">
+      <header class="section-title"><div><small>A LITTLE STUDY NUDGE</small><h2>Study assistant 📚</h2></div></header>
+      <div class="panel">
+        <button id="suggest" class="primary">Suggest my next step</button>
+        <p id="suggestion" class="suggestion">Your next step will appear here.</p>
+      </div>
     </section>
 
-    <!-- MORE -->
-    <section id="more" class="panel full-width">
-        <h2>💗 More Features</h2>
-
-        <div class="more-grid">
-            <div class="panel">
-                <h3>🎨 Custom Themes</h3>
-                <select id="theme-select">
-                    <option value="default">Plum Pink</option>
-                    <option value="theme-light">Soft Light</option>
-                    <option value="theme-lavender">Lavender</option>
-                    <option value="theme-peach">Peach</option>
-                </select>
-            </div>
-
-            <div class="panel">
-                <h3>🗑️ Recycle Bin</h3>
-                <div id="trash-list"></div>
-            </div>
-
-            <div class="panel">
-                <h3>👤 My Profile</h3>
-                <form id="profile-form">
-                    <input id="profile-name" placeholder="Your name" />
-                    <input id="profile-email" type="email" placeholder="Your email" />
-                    <textarea id="profile-bio" placeholder="A little about you..."></textarea>
-                    <button class="primary">Save Profile</button>
-                </form>
-            </div>
-
-            <div class="panel">
-                <h3>💾 Backup & Restore</h3>
-                <button id="export-backup">Download Backup</button>
-                <label for="import-backup">Restore Backup</label>
-                <input id="import-backup" type="file" accept=".json,application/json" />
-            </div>
+    <section id="profile">
+      <header class="section-title"><div><small>YOUR LITTLE SPACE</small><h2>Profile 🪞</h2></div></header>
+      <div class="panel">
+        <div class="profile">
+          <img id="avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' rx='40' fill='%23473550'/%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' font-size='38'%3E🌸%3C/text%3E%3C/svg%3E">
+          <div><b id="profileDisplay">Your name</b><p id="bioDisplay">Add a little introduction.</p></div>
         </div>
+        <form id="profileForm">
+          <label>Name<input id="profileName"></label>
+          <label>Email<input id="profileEmail" type="email"></label>
+          <label>Bio<textarea id="bio"></textarea></label>
+          <label>Photo<input id="photo" type="file" accept="image/*"></label>
+          <button class="primary">Save profile</button>
+        </form>
+      </div>
     </section>
 
-    <footer class="footer">
-        <h2>TaskBloom 🪷</h2>
-        <p>Small steps every day create beautiful results.</p>
-    </footer>
+    <section id="backup">
+      <header class="section-title"><div><small>KEEP YOUR PROGRESS SAFE</small><h2>Backup & recycle bin 🧺</h2></div></header>
+      <div class="panel">
+        <p>Save a copy of your tasks and restore it whenever needed.</p>
+        <button id="export" class="primary">Download backup</button>
+        <label class="soft upload">Restore backup<input id="import" type="file" accept="application/json"></label>
+        <p class="hint">Saved in this browser. Cloud backup needs a connected backend or cloud service.</p>
+        <h3>Recently deleted</h3>
+        <div id="trash" class="stack"></div>
+      </div>
+    </section>
 
+  </div>
+
+  <footer>Made with little steps & lots of love 🪷 TaskBloom</footer>
 </main>
 
-<div id="toast" hidden></div>
-
-<script src="script.js"></script>
+<div id="toast" role="status"></div>
 </body>
 </html>
