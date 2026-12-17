@@ -1,24 +1,102 @@
 
-/* =================================
-   TASKBLOOM - TWO COLUMN DASHBOARD
-================================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Sacramento&display=swap');
+
+/* =====================================
+   TASKBLOOM - COMPLETE AESTHETIC DESIGN
+===================================== */
+
+:root {
+    --bg: #241a24;
+    --card: #33253a;
+    --card-light: #3d2c45;
+    --text: #fbe9f2;
+    --muted: #c4a5ba;
+    --border: #51395a;
+    --accent: #ff8fc2;
+    --accent-hover: #ffaed1;
+    --chip: #473050;
+    --input: #291e2d;
+    --success: #a7e5c1;
+    --danger: #ff9aab;
+    --shadow: 0 10px 35px rgba(0,0,0,0.22);
+}
+
+[data-theme="light"] {
+    --bg: #fff4fa;
+    --card: #ffffff;
+    --card-light: #fff0f7;
+    --text: #432d42;
+    --muted: #96758f;
+    --border: #efd4e5;
+    --accent: #e879ae;
+    --accent-hover: #d95c9a;
+    --chip: #fbe5f1;
+    --input: #fff8fc;
+    --shadow: 0 10px 35px rgba(110,60,90,0.09);
+}
+
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 100px;
+    scroll-padding-top: 120px;
 }
 
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
 .topbar {
+    width: 100%;
+    min-height: 90px;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+
     position: sticky;
     top: 0;
     z-index: 100;
-    min-height: 75px;
-    padding: 14px 4%;
+
+    box-shadow: var(--shadow);
     backdrop-filter: blur(15px);
 }
 
 .logo {
-    font-size: 2.4rem;
+    font-family: 'Sacramento', cursive;
+    font-size: 55px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
     white-space: nowrap;
 }
 
@@ -26,158 +104,681 @@ html {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .topbar nav a {
-    padding: 9px 13px;
-    border-radius: 10px;
-    background: var(--input);
-    border: 1px solid var(--border);
-    transition: 0.25s;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+
+    transition: all 0.3s ease;
 }
 
-.topbar nav a:hover {
-    background: var(--accent);
+.topbar nav a:hover,
+.topbar nav a.active {
     color: #321d2b;
+    background: var(--accent);
+    box-shadow: 0 5px 15px rgba(255,143,194,0.2);
     transform: translateY(-2px);
 }
 
-/* Main dashboard grid */
+/* Theme button */
+
+#theme-toggle {
+    background: var(--chip);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 15px;
+    transition: 0.3s;
+}
+
+#theme-toggle:hover {
+    background: var(--accent);
+    color: #321d2b;
+}
+
+/* =====================================
+   MAIN DASHBOARD LAYOUT
+===================================== */
+
 .container {
     width: 94%;
-    max-width: 1600px;
-    margin: auto;
-    padding: 25px 0;
+    max-width: 1550px;
+    margin: 35px auto;
+    padding-bottom: 40px;
 
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 25px;
     align-items: start;
 }
 
-/* Heading and statistics occupy full width */
-.welcome,
-.stats,
-#search-form,
+/* =====================================
+   WELCOME SECTION
+===================================== */
+
+.welcome {
+    grid-column: 1 / -1;
+
+    background:
+        radial-gradient(circle at 90% 10%,
+        rgba(255,143,194,0.17),
+        transparent 35%),
+        var(--card);
+
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    padding: 35px 40px;
+    min-height: 180px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    box-shadow: var(--shadow);
+}
+
+.welcome h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(25px, 3vw, 38px);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.welcome span {
+    color: var(--accent);
+}
+
+/* =====================================
+   STATISTICS CARDS
+===================================== */
+
+.stats {
+    grid-column: 1 / -1;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    padding: 24px;
+    min-height: 130px;
+
+    box-shadow: var(--shadow);
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+}
+
+.stat-card h3 {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    color: var(--accent);
+    font-size: 32px;
+    font-weight: 900;
+}
+
+/* =====================================
+   COMMON SECTION BOXES
+===================================== */
+
+.panel {
+    width: 100%;
+    min-width: 0;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+
+    padding: 28px;
+    margin: 0;
+
+    box-shadow: var(--shadow);
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease;
+
+    scroll-margin-top: 115px;
+}
+
+.panel:hover {
+    border-color: rgba(255,143,194,0.55);
+}
+
+.panel h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+}
+
+.panel h2::after {
+    content: "";
+    display: block;
+    width: 45px;
+    height: 3px;
+    margin-top: 8px;
+    background: var(--accent);
+    border-radius: 20px;
+}
+
+/* =====================================
+   SEARCH
+===================================== */
+
+#search-form {
+    grid-column: 1 / -1;
+}
+
+#search-form input {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    color: var(--text);
+    outline: none;
+}
+
+#search-form input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,143,194,0.1);
+}
+
 #search-results {
     grid-column: 1 / -1;
 }
 
-.welcome {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 25px;
-    margin: 0;
+#search-results.visible {
+    display: block;
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin: 0;
-}
+/* =====================================
+   INPUTS
+===================================== */
 
-/* Every section appears inside its own box */
-.panel {
+input,
+textarea,
+select {
     width: 100%;
-    margin: 0;
-    min-width: 0;
-    border-radius: 18px;
-    padding: 22px;
-    scroll-margin-top: 100px;
+    padding: 13px 15px;
+
+    background: var(--input);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+
+    transition: 0.3s;
 }
 
-/* Tasks get more space */
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,143,194,0.1);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--muted);
+}
+
+select option {
+    background: var(--card);
+    color: var(--text);
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 12px;
+
+    background: var(--accent);
+    color: #321d2b;
+
+    font-weight: 800;
+    font-size: 13px;
+
+    transition: all 0.25s ease;
+}
+
+button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255,143,194,0.18);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* =====================================
+   TASK SECTION
+===================================== */
+
 #tasks {
     grid-column: 1 / -1;
 }
 
-/* Search box */
-.container > .panel:has(#search-form) {
-    grid-column: 1 / -1;
+.task-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
-/* Calendar and Pomodoro */
-#calendar,
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    padding: 17px;
+    border-radius: 15px;
+
+    background: var(--input);
+    border: 1px solid var(--border);
+
+    transition: 0.25s;
+}
+
+.task-item:hover {
+    border-color: var(--accent);
+    transform: translateX(3px);
+}
+
+.task-item.completed {
+    opacity: 0.65;
+}
+
+.task-item.completed .task-title {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.task-item input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.task-title {
+    font-weight: 800;
+    color: var(--text);
+}
+
+.task-meta {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.task-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.task-actions button {
+    padding: 8px 12px;
+}
+
+.delete-btn {
+    background: var(--danger);
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+/* =====================================
+   CALENDAR
+===================================== */
+
+#calendar {
+    min-height: 370px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.calendar-grid > * {
+    text-align: center;
+    padding: 10px 3px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.calendar-day {
+    background: var(--input);
+    border: 1px solid var(--border);
+    min-height: 42px;
+}
+
+.calendar-day:hover {
+    background: var(--chip);
+}
+
+.calendar-day.today {
+    background: var(--accent);
+    color: #321d2b;
+    font-weight: 900;
+}
+
+.calendar-day.has-task {
+    border-color: var(--accent);
+}
+
+/* =====================================
+   POMODORO TIMER
+===================================== */
+
 #pomodoro {
+    min-height: 370px;
+    text-align: center;
+}
+
+#timer-display {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(45px, 7vw, 75px);
+    font-weight: 800;
+    color: var(--accent);
+    margin: 25px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-controls,
+.timer-modes {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+/* =====================================
+   MOTIVATION
+===================================== */
+
+#motivation {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,143,194,0.12),
+            transparent
+        ),
+        var(--card);
+}
+
+#motivation p {
+    color: var(--muted);
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.8;
+}
+
+/* =====================================
+   PROFILE
+===================================== */
+
+#profile {
     min-height: 350px;
 }
 
-/* Profile and Backup */
-#profile,
+#profile form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+#profile img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    margin-bottom: 12px;
+}
+
+/* =====================================
+   BACKUP
+===================================== */
+
 #backup {
     min-height: 300px;
 }
 
-/* Keep task form neat */
-.task-form {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 10px;
+#backup button {
+    margin: 5px;
 }
 
-/* Search results on a separate full-width line */
-#search-results.visible {
-    display: block;
+#backup p {
+    color: var(--muted);
+    margin-bottom: 15px;
+}
+
+/* =====================================
+   CLOUD BACKUP
+===================================== */
+
+#cloud-backup {
     grid-column: 1 / -1;
 }
 
-/* Responsive tablet layout */
-@media (max-width: 900px) {
+#cloud-backup form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+/* =====================================
+   BADGES / LABELS
+===================================== */
+
+.priority,
+.category,
+.status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 30px;
+
+    background: var(--chip);
+    color: var(--accent);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* =====================================
+   SCROLLBAR
+===================================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* =====================================
+   RESPONSIVE - TABLET
+===================================== */
+
+@media (max-width: 950px) {
+
     .topbar {
         justify-content: center;
     }
 
-    .container {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .stats {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .task-form {
-        grid-template-columns: repeat(2, 1fr);
+    .container {
+        width: 92%;
+        gap: 18px;
+    }
+
+    .panel {
+        padding: 22px;
     }
 }
 
-/* Mobile layout */
-@media (max-width: 600px) {
-    .container {
-        grid-template-columns: 1fr;
-        width: 92%;
+/* =====================================
+   RESPONSIVE - MOBILE
+===================================== */
+
+@media (max-width: 650px) {
+
+    .topbar {
+        padding: 15px;
+        gap: 12px;
     }
 
-    .welcome,
-    .stats,
-    #tasks,
-    .container > .panel,
-    #search-form,
-    #search-results {
-        grid-column: 1;
-    }
-
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
+    .logo {
+        font-size: 45px;
     }
 
     .topbar nav {
+        width: 100%;
         gap: 6px;
     }
 
     .topbar nav a {
-        font-size: 0.75rem;
-        padding: 7px 9px;
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+
+    .container {
+        width: 92%;
+        grid-template-columns: 1fr;
+        margin: 20px auto;
+        gap: 16px;
+    }
+
+    .welcome,
+    .stats,
+    #search-form,
+    #search-results,
+    #tasks,
+    #cloud-backup,
+    .panel {
+        grid-column: 1;
+    }
+
+    .welcome {
+        padding: 24px;
+    }
+
+    .welcome h1 {
+        font-size: 25px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 17px;
+        min-height: 105px;
+    }
+
+    .stat-card p {
+        font-size: 25px;
+    }
+
+    .panel {
+        padding: 20px;
     }
 
     .task-form {
         grid-template-columns: 1fr;
     }
 
-    .welcome {
-        flex-direction: column;
+    #cloud-backup form {
+        grid-template-columns: 1fr;
+    }
+
+    .task-item {
         align-items: flex-start;
+    }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 380px) {
+
+    .topbar nav a {
+        padding: 7px;
+        font-size: 10px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .panel {
+        padding: 16px;
     }
 }
