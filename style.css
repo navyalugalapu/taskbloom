@@ -1,30 +1,30 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&family=Sacramento&display=swap');
 
-/* =====================================
-   TASKBLOOM - COMPLETE AESTHETIC DESIGN
-===================================== */
+/* ======================================
+   1. THEME VARIABLES
+====================================== */
 
 :root {
     --bg: #241a24;
     --card: #33253a;
-    --card-light: #3d2c45;
+    --card2: #3b2b43;
     --text: #fbe9f2;
     --muted: #c4a5ba;
     --border: #51395a;
     --accent: #ff8fc2;
-    --accent-hover: #ffaed1;
+    --accent-hover: #ffadd2;
     --chip: #473050;
     --input: #291e2d;
     --success: #a7e5c1;
     --danger: #ff9aab;
-    --shadow: 0 10px 35px rgba(0,0,0,0.22);
+    --shadow: 0 8px 28px rgba(0,0,0,.18);
 }
 
 [data-theme="light"] {
-    --bg: #fff4fa;
+    --bg: #fff5fa;
     --card: #ffffff;
-    --card-light: #fff0f7;
+    --card2: #fff0f7;
     --text: #432d42;
     --muted: #96758f;
     --border: #efd4e5;
@@ -32,10 +32,12 @@
     --accent-hover: #d95c9a;
     --chip: #fbe5f1;
     --input: #fff8fc;
-    --shadow: 0 10px 35px rgba(110,60,90,0.09);
+    --shadow: 0 8px 28px rgba(110,60,90,.08);
 }
 
-/* RESET */
+/* ======================================
+   2. RESET & BODY
+====================================== */
 
 * {
     margin: 0;
@@ -45,7 +47,7 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 120px;
+    scroll-padding-top: 125px;
 }
 
 body {
@@ -55,48 +57,49 @@ body {
     font-size: 15px;
     line-height: 1.6;
     min-height: 100vh;
-    transition: background 0.3s, color 0.3s;
+    transition: background .3s, color .3s;
 }
 
 button, input, textarea, select {
-    font: inherit;
+    font-family: inherit;
+    font-size: inherit;
 }
 
 button {
     cursor: pointer;
 }
 
-/* =====================================
-   HEADER
-===================================== */
+/* ======================================
+   3. HEADER
+====================================== */
 
 .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
     width: 100%;
-    min-height: 90px;
-    padding: 15px 5%;
+    min-height: 85px;
+    padding: 12px 4%;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
     flex-wrap: wrap;
-    gap: 18px;
 
     background: var(--card);
     border-bottom: 1px solid var(--border);
-
-    position: sticky;
-    top: 0;
-    z-index: 100;
-
     box-shadow: var(--shadow);
     backdrop-filter: blur(15px);
 }
 
 .logo {
     font-family: 'Sacramento', cursive;
-    font-size: 55px;
+    font-size: 52px;
     font-weight: 700;
-    color: var(--accent);
     line-height: 1;
+    color: var(--accent);
     white-space: nowrap;
 }
 
@@ -104,132 +107,127 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
     flex-wrap: wrap;
-    gap: 10px;
 }
 
 .topbar nav a {
     text-decoration: none;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
 
-    padding: 10px 16px;
-    border-radius: 12px;
+    padding: 9px 13px;
+    border-radius: 10px;
     border: 1px solid transparent;
 
-    transition: all 0.3s ease;
+    transition: .25s ease;
 }
 
 .topbar nav a:hover,
 .topbar nav a.active {
-    color: #321d2b;
     background: var(--accent);
-    box-shadow: 0 5px 15px rgba(255,143,194,0.2);
-    transform: translateY(-2px);
+    color: #321d2b;
+    border-color: var(--accent);
 }
-
-/* Theme button */
 
 #theme-toggle {
+    padding: 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
     background: var(--chip);
     color: var(--accent);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 15px;
-    transition: 0.3s;
+    font-weight: 800;
 }
 
-#theme-toggle:hover {
-    background: var(--accent);
-    color: #321d2b;
-}
-
-/* =====================================
-   MAIN DASHBOARD LAYOUT
-===================================== */
+/* ======================================
+   4. MAIN LAYOUT
+====================================== */
 
 .container {
-    width: 94%;
-    max-width: 1550px;
-    margin: 35px auto;
-    padding-bottom: 40px;
+    width: min(94%, 1450px);
+    margin: 28px auto 45px;
+    padding: 0;
 
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
-    align-items: start;
+    gap: 22px;
+
+    align-items: stretch;
 }
 
-/* =====================================
-   WELCOME SECTION
-===================================== */
+/* ======================================
+   5. WELCOME SECTION
+====================================== */
 
 .welcome {
     grid-column: 1 / -1;
 
+    min-height: 165px;
+    padding: 30px 35px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
     background:
-        radial-gradient(circle at 90% 10%,
-        rgba(255,143,194,0.17),
-        transparent 35%),
+        radial-gradient(
+            circle at 90% 20%,
+            rgba(255,143,194,.18),
+            transparent 35%
+        ),
         var(--card);
 
     border: 1px solid var(--border);
-    border-radius: 25px;
-
-    padding: 35px 40px;
-    min-height: 180px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-
+    border-radius: 22px;
     box-shadow: var(--shadow);
 }
 
 .welcome h1 {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(25px, 3vw, 38px);
+    font-size: clamp(24px, 3vw, 36px);
+    line-height: 1.3;
     font-weight: 800;
     margin-bottom: 8px;
 }
 
-.welcome p {
-    color: var(--muted);
-    font-size: 15px;
-}
-
-.welcome span {
+.welcome h1 span {
     color: var(--accent);
 }
 
-/* =====================================
-   STATISTICS CARDS
-===================================== */
+.welcome p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ======================================
+   6. STATISTICS
+====================================== */
 
 .stats {
     grid-column: 1 / -1;
 
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .stat-card {
+    min-width: 0;
+    min-height: 125px;
+
+    padding: 22px;
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 20px;
-
-    padding: 24px;
-    min-height: 130px;
-
+    border-radius: 18px;
     box-shadow: var(--shadow);
-    transition: 0.3s;
+
+    transition: .25s ease;
 }
 
 .stat-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     border-color: var(--accent);
 }
 
@@ -237,117 +235,117 @@ button {
     color: var(--muted);
     font-size: 13px;
     font-weight: 800;
-    margin-bottom: 10px;
 }
 
 .stat-card p {
     color: var(--accent);
-    font-size: 32px;
-    font-weight: 900;
-}
-
-/* =====================================
-   COMMON SECTION BOXES
-===================================== */
-
-.panel {
-    width: 100%;
-    min-width: 0;
-
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-
-    padding: 28px;
-    margin: 0;
-
-    box-shadow: var(--shadow);
-
-    transition:
-        transform 0.3s ease,
-        border-color 0.3s ease;
-
-    scroll-margin-top: 115px;
-}
-
-.panel:hover {
-    border-color: rgba(255,143,194,0.55);
-}
-
-.panel h2 {
     font-family: 'Poppins', sans-serif;
-    font-size: 21px;
-    font-weight: 700;
-    margin-bottom: 20px;
-    color: var(--text);
-}
-
-.panel h2::after {
-    content: "";
-    display: block;
-    width: 45px;
-    height: 3px;
+    font-size: 31px;
+    font-weight: 800;
     margin-top: 8px;
-    background: var(--accent);
-    border-radius: 20px;
 }
 
-/* =====================================
-   SEARCH
-===================================== */
+/* ======================================
+   7. SEARCH
+====================================== */
 
 #search-form {
     grid-column: 1 / -1;
+
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
 }
 
 #search-form input {
-    width: 100%;
-    padding: 16px 20px;
-    border-radius: 14px;
-    background: var(--input);
-    border: 1px solid var(--border);
-    color: var(--text);
-    outline: none;
-}
-
-#search-form input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(255,143,194,0.1);
+    flex: 1 1 250px;
+    min-width: 0;
 }
 
 #search-results {
     grid-column: 1 / -1;
+    display: none;
+    min-width: 0;
 }
 
 #search-results.visible {
     display: block;
 }
 
-/* =====================================
-   INPUTS
-===================================== */
+/* ======================================
+   8. COMMON PANEL DESIGN
+====================================== */
+
+.panel {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+
+    padding: 25px;
+
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+
+    transition: border-color .25s ease;
+    scroll-margin-top: 120px;
+}
+
+.panel:hover {
+    border-color: rgba(255,143,194,.65);
+}
+
+.panel h2 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.4;
+}
+
+.panel h2::after {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 10px;
+    margin-top: 8px;
+}
+
+/* ======================================
+   9. FORM ELEMENTS
+====================================== */
 
 input,
 textarea,
 select {
     width: 100%;
-    padding: 13px 15px;
+    min-width: 0;
+    padding: 12px 14px;
 
-    background: var(--input);
     color: var(--text);
+    background: var(--input);
 
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 11px;
     outline: none;
 
-    transition: 0.3s;
+    transition: border-color .2s, box-shadow .2s;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(255,143,194,0.1);
+    box-shadow: 0 0 0 3px rgba(255,143,194,.12);
 }
 
 input::placeholder,
@@ -360,14 +358,21 @@ select option {
     color: var(--text);
 }
 
-/* =====================================
-   BUTTONS
-===================================== */
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+/* ======================================
+   10. BUTTONS
+====================================== */
 
 button {
-    padding: 11px 18px;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
+    padding: 11px 16px;
 
     background: var(--accent);
     color: #321d2b;
@@ -375,22 +380,21 @@ button {
     font-weight: 800;
     font-size: 13px;
 
-    transition: all 0.25s ease;
+    transition: .25s ease;
 }
 
 button:hover {
     background: var(--accent-hover);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(255,143,194,0.18);
 }
 
 button:active {
-    transform: scale(0.97);
+    transform: scale(.97);
 }
 
-/* =====================================
-   TASK SECTION
-===================================== */
+/* ======================================
+   11. TASK SECTION
+====================================== */
 
 #tasks {
     grid-column: 1 / -1;
@@ -400,7 +404,33 @@ button:active {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
     gap: 12px;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    align-items: center;
     margin-bottom: 20px;
+}
+
+.filters select {
+    width: auto;
+    min-width: 155px;
+    margin-left: auto;
+}
+
+.filter-btn {
+    background: var(--chip);
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.filter-btn.active {
+    background: var(--accent);
+    color: #321d2b;
 }
 
 .task-list {
@@ -416,22 +446,23 @@ button:active {
     flex-wrap: wrap;
     gap: 15px;
 
-    padding: 17px;
-    border-radius: 15px;
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
 
     background: var(--input);
     border: 1px solid var(--border);
+    border-radius: 14px;
 
-    transition: 0.25s;
+    transition: .25s ease;
 }
 
 .task-item:hover {
     border-color: var(--accent);
-    transform: translateX(3px);
 }
 
 .task-item.completed {
-    opacity: 0.65;
+    opacity: .65;
 }
 
 .task-item.completed .task-title {
@@ -439,26 +470,21 @@ button:active {
     color: var(--muted);
 }
 
-.task-item input[type="checkbox"] {
-    width: 19px;
-    height: 19px;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
-
 .task-title {
     font-weight: 800;
-    color: var(--text);
+    overflow-wrap: anywhere;
 }
 
 .task-meta {
-    color: var(--muted);
     font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
 }
 
 .task-actions {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap;
 }
 
 .task-actions button {
@@ -467,93 +493,122 @@ button:active {
 
 .delete-btn {
     background: var(--danger);
+    color: #321d2b;
 }
 
-.filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 15px 0;
+.priority,
+.category,
+.status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+
+    border-radius: 20px;
+    background: var(--chip);
+    color: var(--accent);
+
+    font-size: 11px;
+    font-weight: 800;
 }
 
-/* =====================================
-   CALENDAR
-===================================== */
+/* ======================================
+   12. CALENDAR
+====================================== */
 
 #calendar {
-    min-height: 370px;
+    min-height: 360px;
 }
 
-.calendar-grid {
+#calendar-container {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 7px;
 }
 
-.calendar-grid > * {
-    text-align: center;
-    padding: 10px 3px;
-    border-radius: 9px;
-    font-size: 12px;
-}
-
 .calendar-day {
-    background: var(--input);
-    border: 1px solid var(--border);
-    min-height: 42px;
-}
+    min-width: 0;
+    min-height: 40px;
+    padding: 5px 2px;
 
-.calendar-day:hover {
-    background: var(--chip);
+    background: var(--input);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    font-size: 12px;
 }
 
 .calendar-day.today {
     background: var(--accent);
     color: #321d2b;
-    font-weight: 900;
+    border-color: var(--accent);
 }
 
 .calendar-day.has-task {
     border-color: var(--accent);
 }
 
-/* =====================================
-   POMODORO TIMER
-===================================== */
+/* ======================================
+   13. POMODORO
+====================================== */
 
 #pomodoro {
-    min-height: 370px;
+    min-height: 360px;
     text-align: center;
 }
 
+#timer-mode-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
 #timer-display {
-    font-family: 'Poppins', sans-serif;
-    font-size: clamp(45px, 7vw, 75px);
-    font-weight: 800;
     color: var(--accent);
-    margin: 25px 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(45px, 6vw, 70px);
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 24px 0;
     font-variant-numeric: tabular-nums;
 }
 
-.timer-controls,
-.timer-modes {
+.timer-modes,
+.timer-controls {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 15px 0;
+    gap: 9px;
+    margin: 14px 0;
 }
 
-/* =====================================
-   MOTIVATION
-===================================== */
+.mode-btn {
+    background: var(--chip);
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.mode-btn.active {
+    background: var(--accent);
+    color: #321d2b;
+}
+
+/* ======================================
+   14. MOTIVATION
+====================================== */
 
 #motivation {
+    min-height: 230px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
     background:
-        linear-gradient(
-            135deg,
-            rgba(255,143,194,0.12),
-            transparent
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(255,143,194,.15),
+            transparent 50%
         ),
         var(--card);
 }
@@ -562,84 +617,107 @@ button:active {
     color: var(--muted);
     font-size: 17px;
     font-style: italic;
-    line-height: 1.8;
+    line-height: 1.9;
 }
 
-/* =====================================
-   PROFILE
-===================================== */
-
-#profile {
-    min-height: 350px;
+#new-quote-btn {
+    align-self: flex-start;
+    margin-top: 18px;
 }
+
+/* ======================================
+   15. PROFILE
+====================================== */
 
 #profile form {
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 11px;
+}
+
+#profile label,
+#backup label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
 }
 
 #profile img {
-    width: 100px;
-    height: 100px;
+    width: 95px;
+    height: 95px;
     object-fit: cover;
     border-radius: 50%;
     border: 3px solid var(--accent);
-    margin-bottom: 12px;
 }
 
-/* =====================================
-   BACKUP
-===================================== */
+#profile-placeholder {
+    border: 2px solid var(--border);
+}
+
+/* ======================================
+   16. BACKUP
+====================================== */
 
 #backup {
-    min-height: 300px;
-}
-
-#backup button {
-    margin: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
 }
 
 #backup p {
     color: var(--muted);
-    margin-bottom: 15px;
 }
 
-/* =====================================
-   CLOUD BACKUP
-===================================== */
+#backup button {
+    width: 100%;
+}
+
+#backup input[type="file"] {
+    padding: 9px;
+}
+
+/* ======================================
+   17. CLOUD BACKUP
+====================================== */
 
 #cloud-backup {
     grid-column: 1 / -1;
+    height: auto;
 }
 
-#cloud-backup form {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+#cloud-backup > input {
+    max-width: 100%;
+    margin-bottom: 12px;
 }
 
-/* =====================================
-   BADGES / LABELS
-===================================== */
-
-.priority,
-.category,
-.status {
-    display: inline-block;
-    padding: 5px 11px;
-    border-radius: 30px;
-
-    background: var(--chip);
-    color: var(--accent);
-
-    font-size: 11px;
-    font-weight: 800;
+#cloud-backup button {
+    margin: 4px;
 }
 
-/* =====================================
-   SCROLLBAR
-===================================== */
+/* ======================================
+   18. SEARCH RESULT PANEL
+====================================== */
+
+#search-results .panel {
+    height: auto;
+}
+
+/* ======================================
+   19. FOOTER
+====================================== */
+
+footer {
+    width: 100%;
+    padding: 25px 15px;
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+}
+
+/* ======================================
+   20. SCROLLBAR
+====================================== */
 
 ::-webkit-scrollbar {
     width: 8px;
@@ -658,60 +736,42 @@ button:active {
     background: var(--accent);
 }
 
-/* =====================================
-   RESPONSIVE - TABLET
-===================================== */
+/* ======================================
+   21. TABLET RESPONSIVE
+====================================== */
 
-@media (max-width: 950px) {
+@media (max-width: 1050px) {
 
     .topbar {
         justify-content: center;
     }
 
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
+    .topbar nav {
+        order: 3;
+        width: 100%;
     }
 
     .container {
-        width: 92%;
-        gap: 18px;
+        width: 94%;
+        gap: 17px;
     }
 
     .panel {
-        padding: 22px;
+        padding: 21px;
     }
+
 }
 
-/* =====================================
-   RESPONSIVE - MOBILE
-===================================== */
+/* ======================================
+   22. MOBILE RESPONSIVE
+====================================== */
 
-@media (max-width: 650px) {
-
-    .topbar {
-        padding: 15px;
-        gap: 12px;
-    }
-
-    .logo {
-        font-size: 45px;
-    }
-
-    .topbar nav {
-        width: 100%;
-        gap: 6px;
-    }
-
-    .topbar nav a {
-        font-size: 11px;
-        padding: 8px 10px;
-    }
+@media (max-width: 700px) {
 
     .container {
-        width: 92%;
         grid-template-columns: 1fr;
-        margin: 20px auto;
         gap: 16px;
+        margin-top: 18px;
     }
 
     .welcome,
@@ -724,61 +784,89 @@ button:active {
         grid-column: 1;
     }
 
-    .welcome {
-        padding: 24px;
+    .topbar {
+        padding: 14px 12px;
     }
 
-    .welcome h1 {
-        font-size: 25px;
+    .logo {
+        font-size: 44px;
+    }
+
+    .topbar nav {
+        gap: 5px;
+    }
+
+    .topbar nav a {
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
+    .welcome {
+        padding: 23px;
     }
 
     .stats {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
     }
 
     .stat-card {
-        padding: 17px;
         min-height: 105px;
+        padding: 16px;
     }
 
     .stat-card p {
         font-size: 25px;
     }
 
-    .panel {
-        padding: 20px;
+    .task-form {
+        grid-template-columns: 1fr 1fr;
     }
+
+    .task-form input:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .panel {
+        padding: 19px;
+    }
+
+}
+
+/* ======================================
+   23. SMALL MOBILE
+====================================== */
+
+@media (max-width: 420px) {
 
     .task-form {
         grid-template-columns: 1fr;
     }
 
-    #cloud-backup form {
-        grid-template-columns: 1fr;
+    .task-form input:first-child {
+        grid-column: auto;
     }
 
     .task-item {
         align-items: flex-start;
     }
-}
 
-/* =====================================
-   SMALL MOBILE
-===================================== */
-
-@media (max-width: 380px) {
-
-    .topbar nav a {
-        padding: 7px;
-        font-size: 10px;
+    .filters select {
+        width: 100%;
+        margin-left: 0;
     }
 
-    .stats {
-        grid-template-columns: 1fr 1fr;
+    #search-form button {
+        flex: 1;
     }
 
-    .panel {
-        padding: 16px;
+    .welcome-decoration {
+        display: none;
     }
+
+    .timer-modes button {
+        font-size: 11px;
+        padding: 9px;
+    }
+
 }
