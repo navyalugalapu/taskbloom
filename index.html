@@ -2,520 +2,276 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TaskBloom | My Productivity Space</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskBloom 🪷</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700&family=Sacramento&display=swap" rel="stylesheet">
 </head>
-
 <body>
 
-    <!-- ================= HEADER ================= -->
-
-    <header class="topbar">
-
-        <div class="logo">TaskBloom 🪷</div>
-
-        <nav>
-            <a href="#dashboard">Dashboard</a>
-            <a href="#tasks">Tasks</a>
-            <a href="#calendar">Calendar</a>
-            <a href="#pomodoro">Pomodoro</a>
-            <a href="#motivation">Motivation</a>
-            <a href="#profile">Profile</a>
-            <a href="#backup">Backup</a>
-        </nav>
-
-        <button id="theme-toggle" type="button">
-            🌙 Theme
-        </button>
-
-    </header>
-
-
-    <!-- ================= MAIN CONTAINER ================= -->
-
-    <main class="container">
-
-
-        <!-- ================= DASHBOARD ================= -->
-
-        <section class="welcome panel" id="dashboard">
-
-            <div>
-                <h1 id="welcome-heading">
-                    Welcome to <span>TaskBloom!</span> 🪷
-                </h1>
-
-                <p>
-                    Organize your day, complete your goals
-                    and bloom into your best self.
-                </p>
-            </div>
-
-            <div class="welcome-decoration">
-                <span style="font-size:55px;">🌸</span>
-            </div>
-
-        </section>
-
-
-        <!-- ================= STATISTICS ================= -->
-
-        <section class="stats">
-
-            <div class="stat-card">
-                <h3>Total Tasks</h3>
-                <p id="total-count">0</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Completed</h3>
-                <p id="completed-count">0</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Pending</h3>
-                <p id="pending-count">0</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Productivity</h3>
-                <p id="progress-count">0%</p>
-            </div>
-
-        </section>
-
-
-        <!-- ================= SEARCH ================= -->
-
-        <form id="search-form">
-
-            <input
-                type="search"
-                id="search-input"
-                placeholder="🔍 Search your tasks..."
-            >
-
-            <button type="submit">Search</button>
-
-            <button type="button" id="clear-search">
-                Clear
-            </button>
-
-        </form>
-
-        <div id="search-results"></div>
-
-
-        <!-- ================= TASK MANAGER ================= -->
-
-        <section class="panel" id="tasks">
-
-            <h2>My Tasks ✨</h2>
-
-            <p style="color:var(--muted); margin-bottom:18px;">
-                Add your tasks and make every day productive.
-            </p>
-
-            <form id="task-form" class="task-form">
-
-                <input
-                    type="text"
-                    id="task-input"
-                    placeholder="Enter your task..."
-                    required
-                >
-
-                <select id="task-priority">
-                    <option value="Low">Low Priority</option>
-                    <option value="Medium" selected>Medium Priority</option>
-                    <option value="High">High Priority</option>
-                </select>
-
-                <select id="task-category">
-                    <option value="Personal">Personal</option>
-                    <option value="Study">Study</option>
-                    <option value="Work">Work</option>
-                    <option value="Health">Health</option>
-                    <option value="Other">Other</option>
-                </select>
-
-                <input
-                    type="date"
-                    id="task-due-date"
-                    aria-label="Task due date"
-                >
-
-                <input
-                    type="datetime-local"
-                    id="task-reminder"
-                    aria-label="Task reminder"
-                >
-
-                <button type="submit" id="add-task-btn">
-                    + Add Task
-                </button>
-
-            </form>
-
-
-            <!-- Task filters -->
-
-            <div class="filters">
-
-                <button
-                    type="button"
-                    class="filter-btn active"
-                    data-filter="all">
-                    All
-                </button>
-
-                <button
-                    type="button"
-                    class="filter-btn"
-                    data-filter="pending">
-                    Pending
-                </button>
-
-                <button
-                    type="button"
-                    class="filter-btn"
-                    data-filter="completed">
-                    Completed
-                </button>
-
-                <select id="category-filter">
-                    <option value="all">All Categories</option>
-                    <option value="Personal">Personal</option>
-                    <option value="Study">Study</option>
-                    <option value="Work">Work</option>
-                    <option value="Health">Health</option>
-                    <option value="Other">Other</option>
-                </select>
-
-            </div>
-
-
-            <!-- Tasks appear here -->
-
-            <div id="task-list" class="task-list"></div>
-
-            <p id="empty-message" style="color:var(--muted); text-align:center; padding:20px;">
-                No tasks yet. Add your first task! 🌷
-            </p>
-
-        </section>
-
-
-        <!-- ================= CALENDAR ================= -->
-
-        <section class="panel" id="calendar">
-
-            <h2>My Calendar 📅</h2>
-
-            <div style="
-                display:flex;
-                align-items:center;
-                justify-content:space-between;
-                gap:10px;
-                margin-bottom:20px;
-            ">
-
-                <button type="button" id="prev-month">
-                    ❮
-                </button>
-
-                <h3 id="calendar-month">
-                    Calendar
-                </h3>
-
-                <button type="button" id="next-month">
-                    ❯
-                </button>
-
-            </div>
-
-            <div id="calendar-container" class="calendar-grid">
-            </div>
-
-            <div id="calendar-day-tasks" style="margin-top:20px;">
-            </div>
-
-        </section>
-
-
-        <!-- ================= POMODORO TIMER ================= -->
-
-        <section class="panel" id="pomodoro">
-
-            <h2>Pomodoro Focus Timer ⏱️</h2>
-
-            <p style="color:var(--muted);">
-                Focus on one task at a time.
-            </p>
-
-            <div class="timer-modes">
-
-                <button
-                    type="button"
-                    class="mode-btn active"
-                    data-minutes="25">
-                    Focus 25 min
-                </button>
-
-                <button
-                    type="button"
-                    class="mode-btn"
-                    data-minutes="5">
-                    Short Break
-                </button>
-
-                <button
-                    type="button"
-                    class="mode-btn"
-                    data-minutes="15">
-                    Long Break
-                </button>
-
-            </div>
-
-            <h3 id="timer-mode-label">
-                Focus Time
-            </h3>
-
-            <div id="timer-display">
-                25:00
-            </div>
-
-            <div class="timer-controls">
-
-                <button type="button" id="start-timer">
-                    ▶ Start
-                </button>
-
-                <button type="button" id="pause-timer">
-                    ⏸ Pause
-                </button>
-
-                <button type="button" id="reset-timer">
-                    ↻ Reset
-                </button>
-
-            </div>
-
-        </section>
-
-
-        <!-- ================= DAILY MOTIVATION ================= -->
-
-        <section class="panel" id="motivation">
-
-            <h2>Daily Motivation 🌷</h2>
-
-            <p id="quote-text">
-                Small steps every day lead to big achievements.
-                Believe in yourself!
-            </p>
-
-            <button type="button" id="new-quote-btn" style="margin-top:20px;">
-                New Motivation ✨
-            </button>
-
-        </section>
-
-
-        <!-- ================= PROFILE ================= -->
-
-        <section class="panel" id="profile">
-
-            <h2>My Profile 👤</h2>
-
-            <form id="profile-form">
-
-                <div id="profile-placeholder"
-                     style="
-                        width:100px;
-                        height:100px;
-                        border-radius:50%;
-                        background:var(--chip);
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
-                        font-size:35px;
-                        margin-bottom:12px;
-                     ">
-                    👤
-                </div>
-
-                <img
-                    id="profile-preview"
-                    src=""
-                    alt="Profile preview"
-                    style="display:none;"
-                >
-
-                <label for="profile-photo">
-                    Choose Profile Photo
-                </label>
-
-                <input
-                    type="file"
-                    id="profile-photo"
-                    accept="image/*"
-                >
-
-                <label for="profile-name">Your Name</label>
-
-                <input
-                    type="text"
-                    id="profile-name"
-                    placeholder="Enter your name"
-                >
-
-                <label for="profile-email">Email Address</label>
-
-                <input
-                    type="email"
-                    id="profile-email"
-                    placeholder="Enter your email"
-                >
-
-                <label for="profile-bio">About Me</label>
-
-                <textarea
-                    id="profile-bio"
-                    rows="4"
-                    placeholder="Write something about yourself..."
-                ></textarea>
-
-                <button type="submit">
-                    Save Profile
-                </button>
-
-            </form>
-
-        </section>
-
-
-        <!-- ================= LOCAL BACKUP ================= -->
-
-        <section class="panel" id="backup">
-
-            <h2>Local Backup 💾</h2>
-
-            <p>
-                Download your TaskBloom data or restore it
-                whenever you need it.
-            </p>
-
-            <button type="button" id="export-backup">
-                ⬇ Download Backup
-            </button>
-
-            <label for="import-backup">
-                Restore Backup
-            </label>
-
-            <input
-                type="file"
-                id="import-backup"
-                accept=".json,application/json"
-            >
-
-            <p id="backup-status" style="margin-top:15px;">
-            </p>
-
-        </section>
-
-
-        <!-- ================= CLOUD BACKUP ================= -->
-
-        <section class="panel" id="cloud-backup">
-
-            <h2>Cloud Backup ☁️</h2>
-
-            <p style="color:var(--muted); margin-bottom:18px;">
-                Cloud backup requires Firebase setup.
-                These controls will work after connecting Firebase.
-            </p>
-
-            <input
-                type="email"
-                id="cloud-email"
-                placeholder="Enter your email"
-            >
-
-            <input
-                type="password"
-                id="cloud-password"
-                placeholder="Enter your password"
-            >
-
-            <div style="
-                display:flex;
-                flex-wrap:wrap;
-                gap:10px;
-                margin-top:18px;
-            ">
-
-                <button type="button" id="cloud-signup">
-                    Create Account
-                </button>
-
-                <button type="button" id="cloud-login">
-                    Sign In
-                </button>
-
-                <button type="button" id="cloud-backup">
-                    ☁️ Cloud Backup
-                </button>
-
-                <button type="button" id="cloud-restore">
-                    Restore Cloud Data
-                </button>
-
-                <button type="button" id="cloud-logout">
-                    Sign Out
-                </button>
-
-            </div>
-
-            <p id="cloud-account-status" style="margin-top:18px;">
-                Not connected
-            </p>
-
-        </section>
-
-
-    </main>
-
-
-    <!-- ================= FOOTER ================= -->
-
-    <footer style="
-        text-align:center;
-        padding:25px;
-        color:var(--muted);
-        border-top:1px solid var(--border);
-    ">
-
-        <p>
-            Made with 💗 and dedication | TaskBloom 🪷
-        </p>
-
-        <p style="font-size:12px; margin-top:5px;">
-            Plan • Focus • Complete • Bloom
-        </p>
-
-    </footer>
-
-
-    <!-- JAVASCRIPT -->
-
-    <script src="script.js"></script>
-
+<header class="topbar">
+  <a class="logo" href="#dashboard">TaskBloom 🪷</a>
+  <nav>
+    <a href="#dashboard">Home</a>
+    <a href="#tasks">Tasks</a>
+    <a href="#kanban">Board</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#habits">Habits</a>
+    <a href="#planner">Planner</a>
+    <a href="#notes">Notes</a>
+    <a href="#insights">Reports</a>
+    <a href="#more">More</a>
+  </nav>
+  <button id="theme-toggle" class="btn soft">🌙 Theme</button>
+</header>
+
+<main class="container">
+
+<section id="dashboard" class="panel hero full">
+  <div>
+    <p class="eyebrow">YOUR PRODUCTIVITY GARDEN</p>
+    <h1>Welcome to <span>TaskBloom!</span> 🪷</h1>
+    <p>Small steps every day create beautiful results.</p>
+    <a class="btn primary" href="#tasks">＋ Add a task</a>
+  </div>
+  <div class="flower">✿</div>
+</section>
+
+<section class="stats full">
+  <article><small>Total Tasks</small><strong id="total-count">0</strong></article>
+  <article><small>Completed</small><strong id="completed-count">0</strong></article>
+  <article><small>Pending</small><strong id="pending-count">0</strong></article>
+  <article><small>Progress</small><strong id="progress-count">0%</strong></article>
+  <article><small>🔥 Streak</small><strong id="streak-count">0 days</strong></article>
+  <article><small>⭐ XP</small><strong id="xp-count">0</strong></article>
+</section>
+
+<section class="panel full">
+  <form id="search-form" class="inline">
+    <input id="search-input" placeholder="🔎 Search tasks and notes">
+    <button class="btn primary">Search</button>
+    <button id="clear-search" class="btn soft" type="button">Clear</button>
+  </form>
+  <div id="search-results" hidden></div>
+</section>
+
+<section id="tasks" class="panel full">
+  <p class="eyebrow">MAKE IT HAPPEN</p>
+  <h2>My Tasks ✨</h2>
+
+  <form id="task-form" class="form-grid">
+    <label class="wide">Main Task
+      <input id="task-input" required placeholder="Enter your main task">
+    </label>
+
+    <label>Priority
+      <select id="task-priority">
+        <option>Low</option>
+        <option selected>Medium</option>
+        <option>High</option>
+      </select>
+    </label>
+
+    <label>Category
+      <select id="task-category">
+        <option>Study</option>
+        <option>Personal</option>
+        <option>Work</option>
+        <option>Health</option>
+        <option>Other</option>
+      </select>
+    </label>
+
+    <label>Due Date
+      <input id="task-due-date" type="date">
+    </label>
+
+    <label>Start Time
+      <input id="task-start" type="time">
+    </label>
+
+    <label>End Time
+      <input id="task-end" type="time">
+    </label>
+
+    <label class="wide">Subtasks
+      <textarea id="task-subtasks" rows="3"
+      placeholder="Enter each subtask on a new line"></textarea>
+    </label>
+
+    <div class="wide">
+      <button id="add-task-btn" class="btn primary">＋ Add Task</button>
+      <button id="cancel-edit" class="btn soft" type="button" hidden>Cancel</button>
+    </div>
+  </form>
+
+  <div class="toolbar">
+    <div id="task-filters">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="pending">Pending</button>
+      <button class="filter" data-filter="completed">Completed</button>
+    </div>
+    <select id="category-filter">
+      <option value="all">All Categories</option>
+      <option>Study</option>
+      <option>Personal</option>
+      <option>Work</option>
+      <option>Health</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <div id="task-list" class="task-list"></div>
+  <p id="empty-message">Your task garden is waiting. 🌱</p>
+</section>
+
+<section id="kanban" class="panel full">
+  <h2>Kanban Board 📌</h2>
+  <div class="kanban">
+    <div><h3>🌱 To Do</h3><div id="kanban-todo"></div></div>
+    <div><h3>🌼 In Progress</h3><div id="kanban-doing"></div></div>
+    <div><h3>🌸 Completed</h3><div id="kanban-done"></div></div>
+  </div>
+</section>
+
+<section id="calendar" class="panel">
+  <h2>Calendar 🗓️</h2>
+  <div class="month">
+    <button id="prev-month" class="btn soft">←</button>
+    <b id="calendar-month"></b>
+    <button id="next-month" class="btn soft">→</button>
+  </div>
+  <div class="weekdays">
+    <span>Su</span><span>Mo</span><span>Tu</span>
+    <span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+  </div>
+  <div id="calendar-container" class="calendar"></div>
+  <div id="calendar-day-tasks"></div>
+</section>
+
+<section id="habits" class="panel">
+  <h2>Habit Tracker 🌿</h2>
+  <form id="habit-form" class="inline">
+    <input id="habit-input" required placeholder="Add a habit">
+    <button class="btn primary">Add</button>
+  </form>
+  <div id="habit-list"></div>
+</section>
+
+<section id="planner" class="panel">
+  <h2>Daily Planner ⏰</h2>
+  <form id="planner-form" class="inline">
+    <input id="planner-title" required placeholder="Activity">
+    <input id="planner-time" type="time" required>
+    <button class="btn primary">Add</button>
+  </form>
+  <div id="planner-list"></div>
+</section>
+
+<section id="notes" class="panel">
+  <h2>Quick Notes 🗒️</h2>
+  <form id="note-form" class="stack">
+    <input id="note-title" required placeholder="Note title">
+    <textarea id="note-body" rows="3" placeholder="Write your note"></textarea>
+    <button class="btn primary">Save Note</button>
+  </form>
+  <div id="notes-list"></div>
+</section>
+
+<section id="goals" class="panel">
+  <h2>Goal Tracker 🎯</h2>
+  <form id="goal-form" class="inline">
+    <input id="goal-input" required placeholder="Enter your goal">
+    <button class="btn primary">Add Goal</button>
+  </form>
+  <div id="goals-list"></div>
+</section>
+
+<section id="mood" class="panel">
+  <h2>Mood Tracker 💗</h2>
+  <div class="moods">
+    <button data-mood="Amazing">🤩<small>Amazing</small></button>
+    <button data-mood="Good">😊<small>Good</small></button>
+    <button data-mood="Okay">😌<small>Okay</small></button>
+    <button data-mood="Low">🥺<small>Low</small></button>
+    <button data-mood="Stressed">😵‍💫<small>Stressed</small></button>
+  </div>
+  <p id="mood-status"></p>
+</section>
+
+<section id="focus" class="panel">
+  <h2>Focus Music 🎧</h2>
+  <button class="btn soft" data-sound="rain">🌧️ Rain</button>
+  <button class="btn soft" data-sound="calm">✨ Calm</button>
+  <button class="btn soft" data-sound="stop">■ Stop</button>
+  <p id="sound-status">Sound is off.</p>
+</section>
+
+<section id="insights" class="panel">
+  <h2>Weekly Reports 📊</h2>
+  <div class="report">
+    <div><strong id="week-completed">0</strong><small>Completed</small></div>
+    <div><strong id="week-created">0</strong><small>Created</small></div>
+    <div><strong id="week-rate">0%</strong><small>Completion</small></div>
+  </div>
+  <div id="weekly-bars" class="bars"></div>
+</section>
+
+<section id="rewards" class="panel">
+  <h2>XP & Rewards 🏆</h2>
+  <h3 id="reward-xp">0 XP</h3>
+  <p id="level-label">Level 1 · Seedling</p>
+  <div class="track"><span id="xp-progress"></span></div>
+  <p id="xp-next"></p>
+  <h3>Achievement Badges</h3>
+  <div id="badges-list" class="badges"></div>
+</section>
+
+<section id="assistant" class="panel">
+  <h2>Study Assistant ✨</h2>
+  <p class="muted">Get suggestions based on your pending tasks.</p>
+  <button id="assistant-btn" class="btn primary">Suggest Next Steps</button>
+  <div id="assistant-result" class="result">Your suggestions appear here.</div>
+</section>
+
+<section id="more" class="panel">
+  <h2>Custom Themes & Recycle Bin ⚙️</h2>
+  <label>Choose Theme
+    <select id="theme-select">
+      <option value="dark">Midnight Plum</option>
+      <option value="light">Soft Blush</option>
+      <option value="lavender">Lavender Dream</option>
+      <option value="peach">Peach Glow</option>
+    </select>
+  </label>
+  <h3>Recycle Bin</h3>
+  <div id="trash-list"></div>
+  <button id="empty-trash" class="btn danger">Empty Bin</button>
+</section>
+
+<section id="profile" class="panel">
+  <h2>Profile 👤</h2>
+  <form id="profile-form" class="stack">
+    <input id="profile-name" placeholder="Your name">
+    <input id="profile-email" type="email" placeholder="Email">
+    <textarea id="profile-bio" placeholder="About you"></textarea>
+    <button class="btn primary">Save Profile</button>
+  </form>
+</section>
+
+<section id="backup" class="panel">
+  <h2>Backup & Restore 💾</h2>
+  <button id="export-backup" class="btn primary">Export Backup</button>
+  <label class="btn soft">Import Backup
+    <input id="import-backup" type="file" accept="application/json" hidden>
+  </label>
+  <p id="backup-status"></p>
+</section>
+
+</main>
+
+<footer>Made with love · TaskBloom 🪷</footer>
+<script src="script.js"></script>
 </body>
 </html>
