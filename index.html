@@ -1,150 +1,190 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TaskBloom - Daily Task Manager</title>
-
-    <!-- Google Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- CSS File -->
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskBloom 🪷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <!-- Main Container -->
-    <div class="container">
+<header class="topbar">
+    <a class="logo" href="#dashboard">🪷 TaskBloom</a>
+    <nav>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#tasks">Tasks</a>
+        <a href="#calendar">Calendar</a>
+        <a href="#pomodoro">Pomodoro</a>
+        <a href="#profile">Profile</a>
+    </nav>
+    <button id="theme-toggle">☀ / ☾</button>
+</header>
 
-        <!-- Header -->
-        <header class="header">
+<main class="container">
 
-            <div class="logo">
-                <h2>TaskBloom</h2>
-                <span>Organize your day</span>
+    <section id="dashboard" class="welcome">
+        <div>
+            <p class="eyebrow">YOUR PRODUCTIVITY SPACE</p>
+            <h1 id="welcome-heading">Hello, welcome back!</h1>
+            <p>Plan your day. Achieve your goals.</p>
+        </div>
+        <div id="today-date"></div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card"><p>Total Tasks</p><h2 id="total-count">0</h2></div>
+        <div class="stat-card"><p>Completed</p><h2 id="completed-count">0</h2></div>
+        <div class="stat-card"><p>Pending</p><h2 id="pending-count">0</h2></div>
+        <div class="stat-card"><p>Productivity</p><h2 id="progress-count">0%</h2></div>
+    </section>
+
+    <section class="panel">
+        <h2>Search Tasks</h2>
+        <form id="search-form" class="search-form">
+            <input id="search-input" type="search" placeholder="Search your tasks...">
+            <button class="primary-btn" type="submit">Search</button>
+            <button class="secondary-btn" id="clear-search" type="button">Clear</button>
+        </form>
+        <div id="search-results"></div>
+    </section>
+
+    <section id="tasks" class="panel">
+        <h2>Add a New Task</h2>
+        <form id="task-form" class="task-form">
+            <input id="task-input" type="text" placeholder="Enter your task..." required>
+
+            <select id="task-priority">
+                <option value="low">Low Priority</option>
+                <option value="medium" selected>Medium Priority</option>
+                <option value="high">High Priority</option>
+            </select>
+
+            <select id="task-category">
+                <option>Study</option>
+                <option>Work</option>
+                <option>Personal</option>
+                <option>Health</option>
+                <option>Other</option>
+            </select>
+
+            <input id="task-due-date" type="date">
+            <input id="task-reminder" type="datetime-local">
+            <button class="primary-btn" type="submit">+ Add Task</button>
+        </form>
+
+        <div class="task-toolbar">
+            <h2>My Daily Tasks</h2>
+            <select id="category-filter">
+                <option value="all">All Categories</option>
+                <option>Study</option>
+                <option>Work</option>
+                <option>Personal</option>
+                <option>Health</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="pending">Pending</button>
+            <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+
+        <div id="task-list"></div>
+        <div id="empty-message">
+            <h3>No tasks yet!</h3>
+            <p>Add your first task and start blooming.</p>
+        </div>
+    </section>
+
+    <section id="calendar" class="panel">
+        <div class="section-heading">
+            <h2>My Calendar</h2>
+            <div>
+                <button id="prev-month">‹</button>
+                <strong id="calendar-month"></strong>
+                <button id="next-month">›</button>
+            </div>
+        </div>
+        <div id="calendar-container" class="calendar"></div>
+        <div id="calendar-day-tasks"></div>
+    </section>
+
+    <section id="pomodoro" class="panel">
+        <h2>Pomodoro Focus Timer</h2>
+        <div class="timer-modes">
+            <button class="mode-btn active" data-minutes="25">Focus</button>
+            <button class="mode-btn" data-minutes="5">Short Break</button>
+            <button class="mode-btn" data-minutes="15">Long Break</button>
+        </div>
+        <div id="timer-display">25:00</div>
+        <p id="timer-mode-label">Ready to focus</p>
+        <div class="timer-actions">
+            <button class="primary-btn" id="start-timer">Start</button>
+            <button class="secondary-btn" id="pause-timer">Pause</button>
+            <button class="secondary-btn" id="reset-timer">Reset</button>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Daily Motivation</h2>
+        <p id="quote-text">Small steps every day lead to big achievements.</p>
+        <button class="primary-btn" id="new-quote-btn">New Motivation</button>
+    </section>
+
+    <section id="profile" class="panel">
+        <h2>My Profile</h2>
+        <form id="profile-form">
+            <div class="profile-photo">
+                <div id="profile-placeholder">N</div>
+                <img id="profile-preview" alt="Profile photo" hidden>
+                <input type="file" id="profile-photo" accept="image/*">
             </div>
 
-            <nav class="navbar">
-                <a href="#home">Home</a>
-                <a href="#tasks">My Tasks</a>
-            </nav>
+            <label>Full Name</label>
+            <input type="text" id="profile-name" placeholder="Your name">
 
-        </header>
+            <label>Email</label>
+            <input type="email" id="profile-email" placeholder="Your email">
 
+            <label>About Me</label>
+            <textarea id="profile-bio" placeholder="Write something about yourself"></textarea>
 
-        <!-- Welcome Section -->
-        <section class="welcome-section" id="home">
+            <button class="primary-btn" type="submit">Save Profile</button>
+        </form>
+    </section>
 
-            <h1>Hello, Welcome!</h1>
+    <section class="panel" id="backup">
+        <h2>Backup & Restore</h2>
+        <p>Keep your TaskBloom data safe.</p>
+        <button class="primary-btn" id="export-backup">Download Backup</button>
+        <label class="secondary-btn file-label" for="import-backup">Restore Backup</label>
+        <input type="file" id="import-backup" accept=".json" hidden>
+        <p id="backup-status"></p>
 
-            <p>
-                Plan your day, organize your tasks
-                and achieve your goals.
-            </p>
+        <hr>
+        <h3>Cloud Backup</h3>
+        <p>Cloud backup requires Firebase account setup.</p>
+        <input type="email" id="cloud-email" placeholder="Email">
+        <input type="password" id="cloud-password" placeholder="Password">
+        <button class="secondary-btn" id="cloud-signup">Create Account</button>
+        <button class="secondary-btn" id="cloud-login">Sign In</button>
+        <button class="secondary-btn" id="cloud-backup">Cloud Backup</button>
+        <button class="secondary-btn" id="cloud-restore">Restore Cloud Backup</button>
+        <button class="secondary-btn" id="cloud-logout">Sign Out</button>
+        <p id="cloud-account-status">Firebase not configured yet.</p>
+    </section>
 
-        </section>
+</main>
 
+<footer>
+    TaskBloom 🪷 | Plan it. Do it. Bloom with it!
+</footer>
 
-        <!-- Task Statistics -->
-        <section class="statistics">
-
-            <div class="stat-card">
-                <h3 id="total-count">0</h3>
-                <p>Total Tasks</p>
-            </div>
-
-            <div class="stat-card">
-                <h3 id="completed-count">0</h3>
-                <p>Completed</p>
-            </div>
-
-            <div class="stat-card">
-                <h3 id="pending-count">0</h3>
-                <p>Pending</p>
-            </div>
-
-        </section>
-
-
-        <!-- Add Task Section -->
-        <section class="add-task-section">
-
-            <h2>Add a New Task</h2>
-
-            <div class="task-input-container">
-
-                <input type="text" id="task-input" placeholder="Enter your task here...">
-
-                <button id="add-task-btn">
-                    + Add Task
-                </button>
-
-            </div>
-
-        </section>
-
-
-        <!-- Task List Section -->
-        <section class="task-section" id="tasks">
-
-            <div class="task-heading">
-                <h2>My Daily Tasks</h2>
-            </div>
-
-
-            <!-- Task Filters -->
-            <div class="filter-buttons">
-
-                <button class="filter-btn active" data-filter="all">
-                    All
-                </button>
-
-                <button class="filter-btn" data-filter="pending">
-                    Pending
-                </button>
-
-                <button class="filter-btn" data-filter="completed">
-                    Completed
-                </button>
-
-            </div>
-
-
-            <!-- Task List -->
-            <div id="task-list">
-
-                <!-- JavaScript will display tasks here -->
-
-            </div>
-
-
-            <!-- Empty Message -->
-            <div id="empty-message">
-                <h3>No tasks yet!</h3>
-                <p>Add your first task and start being productive.</p>
-            </div>
-
-        </section>
-
-
-        <!-- Footer -->
-        <footer class="footer">
-
-            <p>TaskBloom | Make Every Day Productive</p>
-
-        </footer>
-
-    </div>
-
-
-    <!-- JavaScript File -->
-    <script src="script.js"></script>
-
+<div id="toast"></div>
+<script src="script.js"></script>
 </body>
-
 </html>
