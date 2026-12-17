@@ -1,882 +1,1115 @@
 
-'use strict';
+/* ==========================================
+   TASKBLOOM - COMPLETE JAVASCRIPT
+========================================== */
 
-const $ = id => document.getElementById(id);
-const KEY = 'taskbloom_data_v3';
-
-let data = JSON.parse(localStorage.getItem(KEY) || '{}');
+const STORAGE_KEY = "taskbloom_complete_v2";
 
 const defaults = {
-  tasks: [], trash: [], habits: [], planner: [],
-  notes: [], goals: [], moods: {}, xp: 0,
-  earned: [], theme: 'dark',
-  profile: {name:'',email:'',bio:''}
+    tasks: [],
+    habits: [],
+    habitChecks: {},
+    planner: [],
+    notes: [],
+    goals: [],
+    moods: {},
+    trash: [],
+    xp: 0,
+    earned: [],
+    theme: "default",
+    profile: {
+        name: "",
+        email: "",
+        bio: ""
+    }
 };
 
-data = {...defaults,...data};
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return saved
+            ? { ...structuredClone(defaults), ...saved }
+            : structuredClone(defaults);
+    } catch {
+        return structuredClone(defaults);
+    }
+}
 
-const today = () => new Date().toLocaleDateString('en-CA');
-const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+let data = loadData();
+let calendarDate = new Date();
+let audioContext = null;
+let soundNode = null;
+let soundGain = null;
 
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(data));
+function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function createId() {
+    return Date.now().toString(36) +
+        Math.random().toString(36).slice(2, 7);
+}
+
+function today() {
+    const date = new Date();
+    const offset = date.getTimezoneOffset();
+    return new Date(date.getTime() - offset * 60000)
+        .toISOString().slice(0, 10);
 }
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;',
-    '"':'&quot;',"'":'&#39;'
-  }[c]));
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
 }
 
 function toast(message) {
-  let el = $('toast');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'toast';
-    document.body.appendChild(el);
-  }
-  el.textContent = message;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2000);
+    const element = document.getElementById("toast");
+    element.textContent = message;
+    element.hidden = false;
+
+    clearTimeout(toast.timer);
+
+    toast.timer = setTimeout(() => {
+        element.hidden = true;
+    }, 2500);
 }
 
-let filter = 'all';
-let editing = null;
-let month = new Date();
-let selectedDate = today();
-let audio = null;
-let soundSources = [];
-
-function awardXP(task) {
-  if (!task.xpAwarded) {
-    task.xpAwarded = true;
-    data.xp += 20;
-    toast('+20 XP! 🌷');
-  }
+function awardXP(amount) {
+    data.xp += amount;
 }
 
-function completeTask(task, checked) {
-  task.completed = checked;
-  task.status = checked ? 'done' : 'todo';
-  task.completedAt = checked ? new Date().toISOString() : null;
-
-  if (checked) {
-    task.subtasks.forEach(sub => sub.completed = true);
-    awardXP(task);
-  } else {
-    task.subtasks.forEach(sub => sub.completed = false);
-    task.xpAwarded = false;
-  }
+function completedTasks() {
+    return data.tasks.filter(task => task.completed).length;
 }
 
-function streakCount() {
-  const days = new Set(
-    data.tasks.filter(t => t.completedAt)
-      .map(t => new Date(t.completedAt).toLocaleDateString('en-CA'))
-  );
-
-  let date = new Date();
-  let count = 0;
-
-  if (!days.has(today())) date.setDate(date.getDate()-1);
-
-  while (days.has(date.toLocaleDateString('en-CA'))) {
-    count++;
-    date.setDate(date.getDate()-1);
-  }
-
-  return count;
+function level() {
+    return Math.floor(data.xp / 100) + 1;
 }
 
-function renderStats() {
-  const completed = data.tasks.filter(t => t.completed).length;
-  const total = data.tasks.length;
+/* ==========================================
+   1. TASK MANAGER
+========================================== */
 
-  $('total-count').textContent = total;
-  $('completed-count').textContent = completed;
-  $('pending-count').textContent = total-completed;
-  $('progress-count').textContent =
-    (total ? Math.round(completed/total*100) : 0) + '%';
+document.getElementById("task-form").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-  $('streak-count').textContent = streakCount() + ' days';
-  $('xp-count').textContent = data.xp;
+    const title = document.getElementById("task-title").value.trim();
+
+    if (!title) return;
+
+    const subtasks = document.getElementById("task-subtasks")
+        .value.split("\n")
+        .map(item => item.trim())
+        .filter(Boolean)
+        .map(item => ({
+            id: createId(),
+            title: item,
+            completed: false
+        }));
+
+    const task = {
+        id: createId(),
+        title: title,
+        priority: document.getElementById("task-priority").value,
+        category: document.getElementById("task-category").value,
+        dueDate: document.getElementById("task-date").value,
+        subtasks: subtasks,
+        completed: false,
+        status: "todo",
+        createdAt: today(),
+        completedAt: null,
+        xpAwarded: false
+    };
+
+    data.tasks.push(task);
+
+    this.reset();
+
+    saveData();
+    render();
+
+    toast("New task added successfully! 🌸");
+});
+
+function updateTaskCompletion(task) {
+    if (task.subtasks.length > 0) {
+        task.completed = task.subtasks.every(item => item.completed);
+    }
+
+    if (task.completed) {
+        task.status = "done";
+        task.completedAt = today();
+
+        if (!task.xpAwarded) {
+            awardXP(10);
+            task.xpAwarded = true;
+        }
+    } else {
+        task.status = "todo";
+        task.completedAt = null;
+        task.xpAwarded = false;
+    }
+}
+
+function toggleMainTask(taskId, checked) {
+    const task = data.tasks.find(item => item.id === taskId);
+
+    if (!task) return;
+
+    task.completed = checked;
+
+    task.subtasks.forEach(subtask => {
+        subtask.completed = checked;
+    });
+
+    if (checked) {
+        task.status = "done";
+        task.completedAt = today();
+
+        if (!task.xpAwarded) {
+            awardXP(10);
+            task.xpAwarded = true;
+        }
+    } else {
+        task.status = "todo";
+        task.completedAt = null;
+        task.xpAwarded = false;
+    }
+
+    saveData();
+    render();
+}
+
+function toggleSubtask(taskId, subtaskId, checked) {
+    const task = data.tasks.find(item => item.id === taskId);
+
+    if (!task) return;
+
+    const subtask = task.subtasks.find(item => item.id === subtaskId);
+
+    if (!subtask) return;
+
+    subtask.completed = checked;
+
+    updateTaskCompletion(task);
+
+    saveData();
+    render();
+}
+
+function deleteTask(taskId) {
+    const index = data.tasks.findIndex(item => item.id === taskId);
+
+    if (index === -1) return;
+
+    data.trash.push(data.tasks.splice(index, 1)[0]);
+
+    saveData();
+    render();
+
+    toast("Task moved to Recycle Bin.");
+}
+
+function editTask(taskId) {
+    const task = data.tasks.find(item => item.id === taskId);
+
+    if (!task) return;
+
+    const updatedTitle = prompt("Edit your task:", task.title);
+
+    if (updatedTitle === null || !updatedTitle.trim()) return;
+
+    task.title = updatedTitle.trim();
+
+    saveData();
+    render();
+}
+
+function taskCard(task) {
+    const subtasksHTML = task.subtasks.map(subtask => `
+        <label class="subtask-row">
+            <input
+                type="checkbox"
+                ${subtask.completed ? "checked" : ""}
+                onchange="toggleSubtask('${task.id}','${subtask.id}',this.checked)"
+            >
+            <span>${escapeHTML(subtask.title)}</span>
+        </label>
+    `).join("");
+
+    return `
+        <article class="task-item">
+
+            <label class="task-main">
+                <input
+                    type="checkbox"
+                    ${task.completed ? "checked" : ""}
+                    onchange="toggleMainTask('${task.id}',this.checked)"
+                >
+                <strong>${escapeHTML(task.title)}</strong>
+            </label>
+
+            <div class="task-meta">
+                <span>${escapeHTML(task.priority)}</span>
+                <span>${escapeHTML(task.category)}</span>
+                ${task.dueDate ? `<span>📅 ${escapeHTML(task.dueDate)}</span>` : ""}
+            </div>
+
+            ${subtasksHTML ? `
+                <div class="subtasks">
+                    ${subtasksHTML}
+                </div>
+            ` : ""}
+
+            <div class="row task-actions">
+                <button onclick="editTask('${task.id}')">Edit</button>
+                <button onclick="deleteTask('${task.id}')">Delete</button>
+            </div>
+
+        </article>
+    `;
 }
 
 function renderTasks() {
-  const category = $('category-filter').value;
+    const list = document.getElementById("task-list");
+    const filter = document.getElementById("task-filter").value;
 
-  const tasks = data.tasks.filter(task =>
-    (filter === 'all' ||
-      (filter === 'completed' ? task.completed : !task.completed)) &&
-    (category === 'all' || task.category === category)
-  );
-
-  $('task-list').innerHTML = tasks.map(task => {
-    const total = task.subtasks.length;
-    const done = task.subtasks.filter(s => s.completed).length;
-
-    return `
-      <article class="task-card ${task.completed ? 'completed':''}"
-        data-id="${escapeHTML(task.id)}">
-
-        <div class="task-line">
-          <input type="checkbox" data-main
-            ${task.completed ? 'checked':''}>
-          <div>
-            <div class="task-title">${escapeHTML(task.title)}</div>
-            <div class="meta">
-              <span class="pill ${escapeHTML(task.priority)}">
-                ${escapeHTML(task.priority)}
-              </span>
-              <span class="pill">${escapeHTML(task.category)}</span>
-              ${task.dueDate ? `<span class="pill">Due ${escapeHTML(task.dueDate)}</span>`:''}
-            </div>
-          </div>
-        </div>
-
-        ${total ? `
-          <div class="subtasks">
-            ${task.subtasks.map((sub,index) => `
-              <label class="subtask ${sub.completed?'done':''}">
-                <input type="checkbox" data-sub="${index}"
-                  ${sub.completed?'checked':''}>
-                <span>${escapeHTML(sub.text)}</span>
-              </label>
-            `).join('')}
-          </div>
-          <div class="sub-progress">
-            <span style="width:${Math.round(done/total*100)}%"></span>
-          </div>
-          <small>${done}/${total} subtasks completed</small>
-        `:''}
-
-        <div class="actions">
-          <button class="mini" data-edit>Edit</button>
-          <button class="mini" data-move>Move stage</button>
-          <button class="mini" data-delete>Delete</button>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  $('empty-message').hidden = tasks.length > 0;
-
-  document.querySelectorAll('.task-card').forEach(card => {
-    const task = data.tasks.find(t => t.id === card.dataset.id);
-
-    card.querySelector('[data-main]').onchange = e => {
-      completeTask(task,e.target.checked);
-      render();
-    };
-
-    card.querySelectorAll('[data-sub]').forEach(box => {
-      box.onchange = () => {
-        task.subtasks[Number(box.dataset.sub)].completed = box.checked;
-
-        if (task.subtasks.length &&
-            task.subtasks.every(s => s.completed)) {
-          task.completed = true;
-          task.status = 'done';
-          task.completedAt = new Date().toISOString();
-          awardXP(task);
-        } else {
-          task.completed = false;
-          task.status = 'todo';
-          task.completedAt = null;
-          task.xpAwarded = false;
-        }
-
-        render();
-      };
+    const tasks = data.tasks.filter(task => {
+        if (filter === "completed") return task.completed;
+        if (filter === "pending") return !task.completed;
+        return true;
     });
 
-    card.querySelector('[data-edit]').onclick = () => editTask(task);
-
-    card.querySelector('[data-move]').onclick = () => {
-      task.status =
-        task.status === 'todo' ? 'doing' :
-        task.status === 'doing' ? 'done' : 'todo';
-
-      if (task.status === 'done') completeTask(task,true);
-      else {
-        task.completed = false;
-        task.completedAt = null;
-        task.xpAwarded = false;
-      }
-
-      render();
-    };
-
-    card.querySelector('[data-delete]').onclick = () => {
-      data.trash.push({...task});
-      data.tasks = data.tasks.filter(t => t.id !== task.id);
-      render();
-    };
-  });
+    list.innerHTML = tasks.length
+        ? tasks.map(taskCard).join("")
+        : "<p>No tasks found. Add your first task! 🌷</p>";
 }
 
-function editTask(task) {
-  editing = task.id;
+document.getElementById("task-filter").addEventListener("change", renderTasks);
 
-  $('task-input').value = task.title;
-  $('task-priority').value = task.priority;
-  $('task-category').value = task.category;
-  $('task-due-date').value = task.dueDate || '';
-  $('task-start').value = task.startTime || '';
-  $('task-end').value = task.endTime || '';
-  $('task-subtasks').value =
-    task.subtasks.map(s => s.text).join('\n');
-
-  $('add-task-btn').textContent = 'Save Changes';
-  $('cancel-edit').hidden = false;
-  $('tasks').scrollIntoView({behavior:'smooth'});
-}
-
-$('task-form').onsubmit = e => {
-  e.preventDefault();
-
-  const title = $('task-input').value.trim();
-
-  const subtasks = $('task-subtasks').value
-    .split(/\n|,/)
-    .map(x => x.trim())
-    .filter(Boolean)
-    .map(text => ({text,completed:false}));
-
-  if (editing) {
-    const task = data.tasks.find(t => t.id === editing);
-
-    Object.assign(task,{
-      title,
-      priority:$('task-priority').value,
-      category:$('task-category').value,
-      dueDate:$('task-due-date').value,
-      startTime:$('task-start').value,
-      endTime:$('task-end').value,
-      subtasks
-    });
-
-    task.completed = false;
-    task.status = 'todo';
-    task.completedAt = null;
-    task.xpAwarded = false;
-  } else {
-    data.tasks.unshift({
-      id:makeId(),
-      title,
-      priority:$('task-priority').value,
-      category:$('task-category').value,
-      dueDate:$('task-due-date').value,
-      startTime:$('task-start').value,
-      endTime:$('task-end').value,
-      subtasks,
-      completed:false,
-      status:'todo',
-      createdAt:new Date().toISOString()
-    });
-  }
-
-  editing = null;
-  $('task-form').reset();
-  $('add-task-btn').textContent = '＋ Add Task';
-  $('cancel-edit').hidden = true;
-
-  render();
-  toast('Task saved!');
-};
-
-$('cancel-edit').onclick = () => {
-  editing = null;
-  $('task-form').reset();
-  $('add-task-btn').textContent = '＋ Add Task';
-  $('cancel-edit').hidden = true;
-};
-
-$('task-filters').onclick = e => {
-  if (!e.target.dataset.filter) return;
-
-  filter = e.target.dataset.filter;
-  document.querySelectorAll('.filter').forEach(b =>
-    b.classList.toggle('active',b === e.target)
-  );
-  renderTasks();
-};
-
-$('category-filter').onchange = renderTasks;
+/* ==========================================
+   2. KANBAN BOARD
+========================================== */
 
 function renderBoard() {
-  const columns = [
-    ['todo','kanban-todo'],
-    ['doing','kanban-doing'],
-    ['done','kanban-done']
-  ];
+    const todo = document.getElementById("todo-list");
+    const doing = document.getElementById("doing-list");
+    const done = document.getElementById("done-list");
 
-  columns.forEach(([status,id]) => {
-    $(id).innerHTML = data.tasks
-      .filter(t => t.status === status)
-      .map(t => `
-        <article>
-          ${escapeHTML(t.title)}
-          <select data-stage="${escapeHTML(t.id)}">
-            <option value="todo" ${status==='todo'?'selected':''}>To Do</option>
-            <option value="doing" ${status==='doing'?'selected':''}>In Progress</option>
-            <option value="done" ${status==='done'?'selected':''}>Done</option>
-          </select>
-        </article>
-      `).join('') || '<small>Nothing here yet.</small>';
-  });
+    todo.innerHTML = "";
+    doing.innerHTML = "";
+    done.innerHTML = "";
 
-  document.querySelectorAll('[data-stage]').forEach(select => {
-    select.onchange = () => {
-      const task = data.tasks.find(t => t.id === select.dataset.stage);
-      if (select.value === 'done') completeTask(task,true);
-      else {
-        task.status = select.value;
-        task.completed = false;
-        task.completedAt = null;
-      }
-      render();
-    };
-  });
+    data.tasks.forEach(task => {
+        const card = document.createElement("div");
+        card.className = "kanban-task";
+
+        const title = document.createElement("strong");
+        title.textContent = task.title;
+
+        const select = document.createElement("select");
+
+        select.innerHTML = `
+            <option value="todo">To Do</option>
+            <option value="doing">In Progress</option>
+            <option value="done">Completed</option>
+        `;
+
+        select.value = task.status;
+
+        select.addEventListener("change", function() {
+            if (this.value === "done") {
+                toggleMainTask(task.id, true);
+                return;
+            }
+
+            task.status = this.value;
+            task.completed = false;
+            task.completedAt = null;
+            task.xpAwarded = false;
+
+            task.subtasks.forEach(item => {
+                item.completed = false;
+            });
+
+            saveData();
+            render();
+        });
+
+        card.append(title, select);
+
+        if (task.status === "todo") todo.appendChild(card);
+        if (task.status === "doing") doing.appendChild(card);
+        if (task.status === "done") done.appendChild(card);
+    });
+
+    if (!todo.children.length) todo.innerHTML = "<p>No tasks</p>";
+    if (!doing.children.length) doing.innerHTML = "<p>No tasks</p>";
+    if (!done.children.length) done.innerHTML = "<p>No tasks</p>";
 }
+
+/* ==========================================
+   3. CALENDAR
+========================================== */
+
+document.getElementById("prev-month").addEventListener("click", function() {
+    calendarDate.setMonth(calendarDate.getMonth() - 1);
+    renderCalendar();
+});
+
+document.getElementById("next-month").addEventListener("click", function() {
+    calendarDate.setMonth(calendarDate.getMonth() + 1);
+    renderCalendar();
+});
 
 function renderCalendar() {
-  const year = month.getFullYear();
-  const mon = month.getMonth();
-  const first = new Date(year,mon,1).getDay();
-  const count = new Date(year,mon+1,0).getDate();
+    const year = calendarDate.getFullYear();
+    const month = calendarDate.getMonth();
 
-  $('calendar-month').textContent =
-    month.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    document.getElementById("month-label").textContent =
+        calendarDate.toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric"
+        });
 
-  let html = '';
+    const grid = document.getElementById("calendar-grid");
 
-  for (let i=0;i<first;i++) html += '<span></span>';
+    grid.innerHTML = "";
 
-  for (let day=1;day<=count;day++) {
-    const date = new Date(year,mon,day).toLocaleDateString('en-CA');
-    const tasks = data.tasks.filter(t => t.dueDate === date);
-    const completed = tasks.filter(t => t.completed).length;
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(day => {
+        const heading = document.createElement("div");
+        heading.className = "calendar-day";
+        heading.textContent = day;
+        grid.appendChild(heading);
+    });
 
-    let classes = 'day';
+    const firstDay = new Date(year, month, 1).getDay();
+    const totalDays = new Date(year, month + 1, 0).getDate();
 
-    if (date === today()) classes += ' today';
-    if (tasks.length && completed === tasks.length) classes += ' all-done';
-    else if (completed) classes += ' progress';
-    if (date === selectedDate) classes += ' selected';
+    for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement("div"));
+    }
 
-    html += `
-      <button class="${classes}" data-date="${date}">
-        ${day}${tasks.length ? '<i></i>':''}
-      </button>
-    `;
-  }
+    for (let day = 1; day <= totalDays; day++) {
+        const date = [
+            year,
+            String(month + 1).padStart(2, "0"),
+            String(day).padStart(2, "0")
+        ].join("-");
 
-  $('calendar-container').innerHTML = html;
+        const tasks = data.tasks.filter(task => task.dueDate === date);
+        const completed = tasks.filter(task => task.completed).length;
 
-  document.querySelectorAll('[data-date]').forEach(button => {
-    button.onclick = () => {
-      selectedDate = button.dataset.date;
-      renderCalendar();
-    };
-  });
+        const cell = document.createElement("div");
+        cell.className = "day";
+        cell.textContent = day;
 
-  const tasks = data.tasks.filter(t => t.dueDate === selectedDate);
+        if (date === today()) cell.classList.add("today");
+        if (completed > 0) cell.classList.add("progress");
 
-  $('calendar-day-tasks').innerHTML =
-    `<b>${selectedDate}</b><br>` +
-    (tasks.map(t => (t.completed?'☑ ':'☐ ')+escapeHTML(t.title)).join('<br>')
-      || 'No tasks due this day.');
+        if (tasks.length > 0 && completed === tasks.length) {
+            cell.classList.add("all-done");
+        }
+
+        cell.title = tasks.length
+            ? `${completed}/${tasks.length} tasks completed`
+            : date;
+
+        grid.appendChild(cell);
+    }
 }
 
-$('prev-month').onclick = () => {
-  month.setMonth(month.getMonth()-1);
-  renderCalendar();
-};
+/* ==========================================
+   4. HABIT TRACKER
+========================================== */
 
-$('next-month').onclick = () => {
-  month.setMonth(month.getMonth()+1);
-  renderCalendar();
-};
+document.getElementById("habit-form").addEventListener("submit", function(event) {
+    event.preventDefault();
 
-$('habit-form').onsubmit = e => {
-  e.preventDefault();
-  data.habits.push({id:makeId(),name:$('habit-input').value.trim(),days:[]});
-  $('habit-form').reset();
-  render();
-};
+    const name = document.getElementById("habit-name").value.trim();
+
+    if (!name) return;
+
+    data.habits.push({
+        id: createId(),
+        name: name
+    });
+
+    this.reset();
+
+    saveData();
+    renderHabits();
+});
 
 function renderHabits() {
-  $('habit-list').innerHTML = data.habits.map(h => `
-    <div class="row">
-      <label>
-        <input type="checkbox" data-habit="${h.id}"
-          ${(h.days||[]).includes(today())?'checked':''}>
-        ${escapeHTML(h.name)}
-      </label>
-      <small>${(h.days||[]).length} check-ins</small>
-      <button class="mini" data-habit-del="${h.id}">×</button>
-    </div>
-  `).join('') || '<small>Add a habit to build a routine.</small>';
+    const list = document.getElementById("habit-list");
+    const checks = data.habitChecks[today()] || {};
 
-  document.querySelectorAll('[data-habit]').forEach(box => {
-    box.onchange = () => {
-      const habit = data.habits.find(h => h.id === box.dataset.habit);
-      habit.days = habit.days || [];
-      habit.days = box.checked
-        ? [...habit.days,today()]
-        : habit.days.filter(x => x !== today());
+    list.innerHTML = data.habits.map(habit => `
+        <div class="habit-item">
 
-      if (box.checked) data.xp += 5;
-      render();
-    };
-  });
+            <label>
+                <input
+                    type="checkbox"
+                    ${checks[habit.id] ? "checked" : ""}
+                    onchange="toggleHabit('${habit.id}',this.checked)"
+                >
+                ${escapeHTML(habit.name)}
+            </label>
 
-  document.querySelectorAll('[data-habit-del]').forEach(button => {
-    button.onclick = () => {
-      data.habits = data.habits.filter(h => h.id !== button.dataset.habitDel);
-      render();
-    };
-  });
+            <button onclick="deleteHabit('${habit.id}')">Delete</button>
+
+        </div>
+    `).join("") || "<p>Add your first habit 🌱</p>";
 }
 
-$('planner-form').onsubmit = e => {
-  e.preventDefault();
-  data.planner.push({
-    id:makeId(),
-    title:$('planner-title').value,
-    time:$('planner-time').value,
-    done:false
-  });
-  $('planner-form').reset();
-  render();
-};
+function toggleHabit(habitId, checked) {
+    if (!data.habitChecks[today()]) {
+        data.habitChecks[today()] = {};
+    }
+
+    const wasChecked = !!data.habitChecks[today()][habitId];
+
+    data.habitChecks[today()][habitId] = checked;
+
+    if (checked && !wasChecked) {
+        awardXP(5);
+    }
+
+    saveData();
+    renderStats();
+    renderRewards();
+}
+
+function deleteHabit(habitId) {
+    data.habits = data.habits.filter(item => item.id !== habitId);
+
+    saveData();
+    renderHabits();
+}
+
+/* ==========================================
+   5. DAILY PLANNER
+========================================== */
+
+document.getElementById("planner-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    data.planner.push({
+        id: createId(),
+        time: document.getElementById("planner-time").value,
+        task: document.getElementById("planner-task").value.trim()
+    });
+
+    this.reset();
+
+    saveData();
+    renderPlanner();
+});
 
 function renderPlanner() {
-  data.planner.sort((a,b)=>a.time.localeCompare(b.time));
+    const list = document.getElementById("planner-list");
 
-  $('planner-list').innerHTML = data.planner.map(p => `
-    <div class="row">
-      <label>
-        <input type="checkbox" data-plan="${p.id}" ${p.done?'checked':''}>
-        ${escapeHTML(p.time)} · ${escapeHTML(p.title)}
-      </label>
-      <button class="mini" data-plan-del="${p.id}">×</button>
-    </div>
-  `).join('') || '<small>Add your time blocks.</small>';
+    data.planner.sort((a, b) => a.time.localeCompare(b.time));
 
-  document.querySelectorAll('[data-plan]').forEach(box => {
-    box.onchange = () => {
-      data.planner.find(p => p.id === box.dataset.plan).done = box.checked;
-      save();
-    };
-  });
-
-  document.querySelectorAll('[data-plan-del]').forEach(button => {
-    button.onclick = () => {
-      data.planner = data.planner.filter(p => p.id !== button.dataset.planDel);
-      render();
-    };
-  });
+    list.innerHTML = data.planner.map(item => `
+        <div class="planner-item">
+            <strong>${escapeHTML(item.time)}</strong>
+            <span>${escapeHTML(item.task)}</span>
+            <button onclick="deletePlanner('${item.id}')">Delete</button>
+        </div>
+    `).join("") || "<p>No activities planned yet.</p>";
 }
 
-$('note-form').onsubmit = e => {
-  e.preventDefault();
-  data.notes.unshift({
-    id:makeId(),
-    title:$('note-title').value,
-    body:$('note-body').value
-  });
-  $('note-form').reset();
-  render();
-};
+function deletePlanner(itemId) {
+    data.planner = data.planner.filter(item => item.id !== itemId);
+
+    saveData();
+    renderPlanner();
+}
+
+/* ==========================================
+   6. QUICK NOTES
+========================================== */
+
+document.getElementById("note-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    data.notes.push({
+        id: createId(),
+        title: document.getElementById("note-title").value.trim(),
+        content: document.getElementById("note-content").value.trim()
+    });
+
+    this.reset();
+
+    saveData();
+    renderNotes();
+});
 
 function renderNotes() {
-  $('notes-list').innerHTML = data.notes.map(note => `
-    <article class="row">
-      <div>
-        <b>${escapeHTML(note.title)}</b>
-        <p>${escapeHTML(note.body)}</p>
-      </div>
-      <button class="mini" data-note="${note.id}">Delete</button>
-    </article>
-  `).join('') || '<small>No notes saved.</small>';
+    const list = document.getElementById("notes-list");
 
-  document.querySelectorAll('[data-note]').forEach(button => {
-    button.onclick = () => {
-      data.notes = data.notes.filter(n => n.id !== button.dataset.note);
-      render();
-    };
-  });
+    list.innerHTML = data.notes.map(note => `
+        <div class="note-item">
+            <h3>${escapeHTML(note.title)}</h3>
+            <p>${escapeHTML(note.content)}</p>
+            <button onclick="deleteNote('${note.id}')">Delete</button>
+        </div>
+    `).join("") || "<p>No notes saved yet.</p>";
 }
 
-$('goal-form').onsubmit = e => {
-  e.preventDefault();
-  data.goals.push({id:makeId(),text:$('goal-input').value,done:false});
-  $('goal-form').reset();
-  render();
-};
+function deleteNote(noteId) {
+    data.notes = data.notes.filter(note => note.id !== noteId);
+
+    saveData();
+    renderNotes();
+}
+
+/* ==========================================
+   7. GOAL TRACKER
+========================================== */
+
+document.getElementById("goal-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    data.goals.push({
+        id: createId(),
+        name: document.getElementById("goal-name").value.trim(),
+        completed: false
+    });
+
+    this.reset();
+
+    saveData();
+    renderGoals();
+});
 
 function renderGoals() {
-  $('goals-list').innerHTML = data.goals.map(goal => `
-    <div class="row">
-      <label>
-        <input type="checkbox" data-goal="${goal.id}" ${goal.done?'checked':''}>
-        ${escapeHTML(goal.text)}
-      </label>
-      <button class="mini" data-goal-del="${goal.id}">×</button>
-    </div>
-  `).join('') || '<small>Add a goal.</small>';
+    const list = document.getElementById("goals-list");
 
-  document.querySelectorAll('[data-goal]').forEach(box => {
-    box.onchange = () => {
-      const goal = data.goals.find(g => g.id === box.dataset.goal);
-      goal.done = box.checked;
-      if (box.checked) data.xp += 15;
-      render();
-    };
-  });
+    list.innerHTML = data.goals.map(goal => `
+        <div class="goal-item">
+            <label>
+                <input
+                    type="checkbox"
+                    ${goal.completed ? "checked" : ""}
+                    onchange="toggleGoal('${goal.id}',this.checked)"
+                >
+                ${escapeHTML(goal.name)}
+            </label>
 
-  document.querySelectorAll('[data-goal-del]').forEach(button => {
-    button.onclick = () => {
-      data.goals = data.goals.filter(g => g.id !== button.dataset.goalDel);
-      render();
-    };
-  });
+            <button onclick="deleteGoal('${goal.id}')">Delete</button>
+        </div>
+    `).join("") || "<p>Add your goals here 🎯</p>";
 }
 
-document.querySelectorAll('[data-mood]').forEach(button => {
-  button.onclick = () => {
-    data.moods[today()] = button.dataset.mood;
-    render();
-  };
+function toggleGoal(goalId, checked) {
+    const goal = data.goals.find(item => item.id === goalId);
+
+    if (!goal) return;
+
+    if (checked && !goal.completed) awardXP(15);
+
+    goal.completed = checked;
+
+    saveData();
+    renderStats();
+    renderRewards();
+}
+
+function deleteGoal(goalId) {
+    data.goals = data.goals.filter(item => item.id !== goalId);
+
+    saveData();
+    renderGoals();
+}
+
+/* ==========================================
+   8. MOOD TRACKER
+========================================== */
+
+document.querySelectorAll("[data-mood]").forEach(button => {
+    button.addEventListener("click", function() {
+        const mood = this.dataset.mood;
+
+        data.moods[today()] = mood;
+
+        document.getElementById("mood-message").textContent =
+            `Your mood today: ${mood} 💗`;
+
+        saveData();
+    });
 });
 
 function renderMood() {
-  $('mood-status').textContent = data.moods[today()]
-    ? 'Today: '+data.moods[today()]
-    : 'No mood recorded today.';
+    const mood = data.moods[today()];
 
-  document.querySelectorAll('[data-mood]').forEach(button => {
-    button.classList.toggle('selected',
-      button.dataset.mood === data.moods[today()]);
-  });
+    document.getElementById("mood-message").textContent =
+        mood ? `Your mood today: ${mood} 💗` : "Choose your mood for today.";
 }
 
-function playSound(kind) {
-  soundSources.forEach(source => {
-    try { source.stop(); } catch(e) {}
-  });
-  soundSources = [];
+/* ==========================================
+   9. FOCUS MUSIC
+========================================== */
 
-  if (audio) {
-    audio.close();
-    audio = null;
-  }
+function stopSound() {
+    if (soundNode) {
+        try {
+            soundNode.stop();
+        } catch (error) {
+            // Sound was already stopped.
+        }
 
-  if (kind === 'stop') {
-    $('sound-status').textContent = 'Sound is off.';
-    return;
-  }
-
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return;
-
-  audio = new AudioContextClass();
-
-  if (kind === 'calm') {
-    [220,277,330].forEach(frequency => {
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.frequency.value = frequency;
-      gain.gain.value = .015;
-      oscillator.connect(gain);
-      gain.connect(audio.destination);
-      oscillator.start();
-      soundSources.push(oscillator);
-    });
-  } else {
-    const buffer = audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
-    const samples = buffer.getChannelData(0);
-
-    for (let i=0;i<samples.length;i++) {
-      samples[i] = Math.random()*2-1;
+        soundNode = null;
     }
 
-    const source = audio.createBufferSource();
-    const filterNode = audio.createBiquadFilter();
-    const gain = audio.createGain();
+    if (soundGain) {
+        soundGain.disconnect();
+        soundGain = null;
+    }
 
-    source.buffer = buffer;
-    source.loop = true;
-    filterNode.type = 'lowpass';
-    filterNode.frequency.value = 650;
-    gain.gain.value = .05;
-
-    source.connect(filterNode);
-    filterNode.connect(gain);
-    gain.connect(audio.destination);
-    source.start();
-    soundSources.push(source);
-  }
-
-  $('sound-status').textContent = 'Ambient sound playing.';
+    document.getElementById("sound-status").textContent = "Sound is off.";
 }
 
-document.querySelectorAll('[data-sound]').forEach(button => {
-  button.onclick = () => playSound(button.dataset.sound);
+function startTone(frequency) {
+    stopSound();
+
+    const AudioClass = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioClass) {
+        toast("Audio is not supported by this browser.");
+        return;
+    }
+
+    audioContext = audioContext || new AudioClass();
+
+    audioContext.resume();
+
+    soundNode = audioContext.createOscillator();
+    soundGain = audioContext.createGain();
+
+    soundNode.type = "sine";
+    soundNode.frequency.value = frequency;
+
+    soundGain.gain.value = 0.025;
+
+    soundNode.connect(soundGain);
+    soundGain.connect(audioContext.destination);
+
+    soundNode.start();
+
+    document.getElementById("sound-status").textContent =
+        "Focus sound is playing 🎵";
+}
+
+document.getElementById("rain-sound").addEventListener("click", function() {
+    startTone(110);
 });
 
+document.getElementById("focus-sound").addEventListener("click", function() {
+    startTone(220);
+});
+
+document.getElementById("stop-sound").addEventListener("click", stopSound);
+
+/* ==========================================
+   10. WEEKLY REPORTS
+========================================== */
+
 function renderReport() {
-  const start = new Date();
-  start.setDate(start.getDate()-6);
-  start.setHours(0,0,0,0);
+    const startDate = new Date();
 
-  const created = data.tasks.filter(t => new Date(t.createdAt) >= start);
-  const completed = data.tasks.filter(t =>
-    t.completedAt && new Date(t.completedAt) >= start
-  );
+    startDate.setDate(startDate.getDate() - 6);
+    startDate.setHours(0, 0, 0, 0);
 
-  $('week-created').textContent = created.length;
-  $('week-completed').textContent = completed.length;
-  $('week-rate').textContent =
-    (created.length ? Math.round(completed.length/created.length*100):0)+'%';
+    const recent = data.tasks.filter(task => {
+        const date = task.completedAt || task.createdAt;
 
-  $('weekly-bars').innerHTML = Array.from({length:7},(_,i) => {
-    const date = new Date();
-    date.setDate(date.getDate()-(6-i));
-    const key = date.toLocaleDateString('en-CA');
+        return date &&
+            new Date(date + "T00:00:00") >= startDate;
+    });
 
-    const count = data.tasks.filter(t =>
-      t.completedAt &&
-      new Date(t.completedAt).toLocaleDateString('en-CA') === key
-    ).length;
+    const completed = recent.filter(task => task.completed).length;
 
-    return `
-      <div>
-        <i style="height:${Math.max(4,count*22)}%"></i>
-        <small>${date.toLocaleDateString(undefined,{weekday:'short'})}</small>
-      </div>
+    const percentage = recent.length
+        ? Math.round(completed / recent.length * 100)
+        : 0;
+
+    document.getElementById("weekly-report").innerHTML = `
+        <div class="report-item">
+            <h3>${recent.length}</h3>
+            <p>Tasks worked on</p>
+        </div>
+
+        <div class="report-item">
+            <h3>${completed}</h3>
+            <p>Tasks completed</p>
+        </div>
+
+        <div class="report-item">
+            <h3>${percentage}%</h3>
+            <p>Completion rate</p>
+        </div>
     `;
-  }).join('');
 }
 
-const badges = [
-  ['🌱','First task',()=>data.tasks.some(t=>t.completed)],
-  ['🌷','5 completed',()=>data.tasks.filter(t=>t.completed).length>=5],
-  ['🌸','10 completed',()=>data.tasks.filter(t=>t.completed).length>=10],
-  ['🔥','3-day streak',()=>streakCount()>=3],
-  ['🌿','Habit builder',()=>data.habits.some(h=>(h.days||[]).length>=5)],
-  ['🎯','Goal getter',()=>data.goals.some(g=>g.done)]
+/* ==========================================
+   11. DAILY STREAK
+========================================== */
+
+function streakCount() {
+    const activeDays = new Set(
+        data.tasks
+            .filter(task => task.completedAt)
+            .map(task => task.completedAt)
+    );
+
+    let count = 0;
+    const date = new Date();
+
+    if (!activeDays.has(today())) {
+        date.setDate(date.getDate() - 1);
+    }
+
+    while (activeDays.has(date.toLocaleDateString("en-CA"))) {
+        count++;
+        date.setDate(date.getDate() - 1);
+    }
+
+    return count;
+}
+
+/* ==========================================
+   12. XP AND ACHIEVEMENTS
+========================================== */
+
+const achievements = [
+    {
+        id: "first",
+        name: "First Bloom",
+        icon: "🌸",
+        check: () => completedTasks() >= 1
+    },
+    {
+        id: "five",
+        name: "Task Master",
+        icon: "⭐",
+        check: () => completedTasks() >= 5
+    },
+    {
+        id: "ten",
+        name: "Super Star",
+        icon: "🌟",
+        check: () => completedTasks() >= 10
+    },
+    {
+        id: "habit",
+        name: "Habit Builder",
+        icon: "🌱",
+        check: () => Object.values(data.habitChecks)
+            .some(day => Object.values(day).some(Boolean))
+    },
+    {
+        id: "goal",
+        name: "Dream Chaser",
+        icon: "🎯",
+        check: () => data.goals.some(goal => goal.completed)
+    },
+    {
+        id: "xp",
+        name: "XP Collector",
+        icon: "🏆",
+        check: () => data.xp >= 100
+    }
 ];
 
 function renderRewards() {
-  const level = Math.floor(data.xp/100)+1;
-  const progress = data.xp%100;
+    const currentLevel = level();
+    const currentXP = data.xp % 100;
 
-  $('reward-xp').textContent = data.xp+' XP';
-  $('level-label').textContent = 'Level '+level;
-  $('xp-progress').style.width = progress+'%';
-  $('xp-next').textContent = (100-progress)+' XP to next level';
+    document.getElementById("reward-level").textContent =
+        `Level ${currentLevel}`;
 
-  badges.forEach(([emoji,name,test],i) => {
-    if (test()) data.earned.push(i);
-  });
+    document.getElementById("reward-xp").textContent =
+        `${data.xp} XP earned`;
 
-  data.earned = [...new Set(data.earned)];
+    document.getElementById("xp-progress").style.width =
+        `${currentXP}%`;
 
-  $('badges-list').innerHTML = badges.map(([emoji,name],i) => `
-    <span class="badge ${data.earned.includes(i)?'earned':''}">
-      ${emoji} ${name} ${data.earned.includes(i)?'✓':'🔒'}
-    </span>
-  `).join('');
+    achievements.forEach(item => {
+        if (item.check() && !data.earned.includes(item.id)) {
+            data.earned.push(item.id);
+        }
+    });
+
+    document.getElementById("badges").innerHTML =
+        achievements.map(item => {
+            const unlocked = data.earned.includes(item.id);
+
+            return `
+                <div class="badge">
+                    <span>${unlocked ? item.icon : "🔒"}</span>
+                    <p>${escapeHTML(item.name)}</p>
+                    <small>${unlocked ? "Unlocked" : "Locked"}</small>
+                </div>
+            `;
+        }).join("");
 }
 
-$('assistant-btn').onclick = () => {
-  const pending = data.tasks.filter(t=>!t.completed)
-    .sort((a,b)=>({High:0,Medium:1,Low:2}[a.priority]-
-                  {High:0,Medium:1,Low:2}[b.priority]));
+/* ==========================================
+   13. STUDY ASSISTANT
+========================================== */
 
-  $('assistant-result').textContent = pending.length
-    ? `Your suggested plan:
-1. Start with: ${pending[0].title}
-2. Break it into one small step.
-3. Focus for 25 minutes.
-4. Tick off your progress and earn XP.`
-    : 'Everything is complete! Celebrate your progress. 🌸';
-};
+document.getElementById("study-suggestion").addEventListener("click", function() {
+    const pending = data.tasks.filter(task => !task.completed);
 
-function renderTrash() {
-  $('trash-list').innerHTML = data.trash.map(task => `
-    <div class="row">
-      <span>${escapeHTML(task.title)}</span>
-      <span>
-        <button class="mini" data-restore="${task.id}">Restore</button>
-        <button class="mini" data-purge="${task.id}">Delete forever</button>
-      </span>
-    </div>
-  `).join('') || '<small>Recycle bin is empty.</small>';
+    let suggestion;
 
-  document.querySelectorAll('[data-restore]').forEach(button => {
-    button.onclick = () => {
-      const task = data.trash.find(t=>t.id===button.dataset.restore);
-      data.tasks.push(task);
-      data.trash = data.trash.filter(t=>t.id!==task.id);
-      render();
-    };
-  });
-
-  document.querySelectorAll('[data-purge]').forEach(button => {
-    button.onclick = () => {
-      data.trash = data.trash.filter(t=>t.id!==button.dataset.purge);
-      render();
-    };
-  });
-}
-
-$('empty-trash').onclick = () => {
-  if (confirm('Permanently empty recycle bin?')) {
-    data.trash = [];
-    render();
-  }
-};
-
-function applyTheme() {
-  document.documentElement.dataset.theme = data.theme;
-  $('theme-select').value = data.theme;
-  $('theme-toggle').textContent =
-    data.theme === 'light' ? '☀️ Theme':'🌙 Theme';
-}
-
-$('theme-toggle').onclick = () => {
-  const themes = ['dark','light','lavender','peach'];
-  const index = themes.indexOf(data.theme);
-  data.theme = themes[(index+1)%themes.length];
-  applyTheme();
-  save();
-};
-
-$('theme-select').onchange = () => {
-  data.theme = $('theme-select').value;
-  applyTheme();
-  save();
-};
-
-$('search-form').onsubmit = e => {
-  e.preventDefault();
-
-  const query = $('search-input').value.toLowerCase();
-
-  const tasks = data.tasks.filter(t =>
-    t.title.toLowerCase().includes(query) ||
-    t.subtasks.some(s=>s.text.toLowerCase().includes(query))
-  );
-
-  const notes = data.notes.filter(n =>
-    (n.title+n.body).toLowerCase().includes(query)
-  );
-
-  $('search-results').hidden = false;
-  $('search-results').innerHTML = `
-    <b>Search Results</b>
-    <p>${tasks.map(t=>'☐ '+escapeHTML(t.title)).join('<br>')}</p>
-    <p>${notes.map(n=>'🗒️ '+escapeHTML(n.title)).join('<br>')}</p>
-    <small>${tasks.length} tasks · ${notes.length} notes</small>
-  `;
-};
-
-$('clear-search').onclick = () => {
-  $('search-input').value = '';
-  $('search-results').hidden = true;
-};
-
-$('profile-form').onsubmit = e => {
-  e.preventDefault();
-
-  data.profile = {
-    name:$('profile-name').value,
-    email:$('profile-email').value,
-    bio:$('profile-bio').value
-  };
-
-  save();
-  toast('Profile saved!');
-};
-
-function loadProfile() {
-  $('profile-name').value = data.profile.name || '';
-  $('profile-email').value = data.profile.email || '';
-  $('profile-bio').value = data.profile.bio || '';
-}
-
-$('export-backup').onclick = () => {
-  const file = new Blob([JSON.stringify(data,null,2)],
-    {type:'application/json'});
-
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(file);
-
-  link.href = url;
-  link.download = 'taskbloom-backup.json';
-  link.click();
-
-  URL.revokeObjectURL(url);
-  $('backup-status').textContent = 'Backup exported successfully!';
-};
-
-$('import-backup').onchange = async e => {
-  try {
-    const imported = JSON.parse(await e.target.files[0].text());
-
-    if (!Array.isArray(imported.tasks)) {
-      throw new Error('Invalid backup');
+    if (pending.length > 0) {
+        suggestion =
+            `Your next task is "${pending[0].title}". ` +
+            "Try focusing on it for 25 minutes. You can do it! 🌷";
+    } else {
+        suggestion =
+            "Amazing! You have completed all your tasks. " +
+            "Take a small break or add a new learning goal. 💗";
     }
 
-    data = {...defaults,...imported};
-    save();
-    loadProfile();
-    applyTheme();
-    render();
-    $('backup-status').textContent = 'Backup restored!';
-  } catch(error) {
-    $('backup-status').textContent = 'Invalid backup file.';
-  }
+    document.getElementById("assistant-answer").textContent = suggestion;
+});
 
-  e.target.value = '';
-};
+/* ==========================================
+   14. RECYCLE BIN
+========================================== */
 
-function render() {
-  renderStats();
-  renderTasks();
-  renderBoard();
-  renderCalendar();
-  renderHabits();
-  renderPlanner();
-  renderNotes();
-  renderGoals();
-  renderMood();
-  renderReport();
-  renderRewards();
-  renderTrash();
-  save();
+function renderTrash() {
+    const list = document.getElementById("trash-list");
+
+    list.innerHTML = data.trash.map(item => `
+        <div class="note-item">
+            <p>${escapeHTML(item.title)}</p>
+            <button onclick="restoreTask('${item.id}')">Restore</button>
+            <button onclick="permanentDelete('${item.id}')">Delete Forever</button>
+        </div>
+    `).join("") || "<p>Recycle Bin is empty.</p>";
 }
 
-data.tasks = data.tasks.map(task => ({
-  ...task,
-  subtasks:Array.isArray(task.subtasks)?task.subtasks:[],
-  status:task.status || (task.completed?'done':'todo'),
-  createdAt:task.createdAt || new Date().toISOString()
-}));
+function restoreTask(taskId) {
+    const task = data.trash.find(item => item.id === taskId);
 
-applyTheme();
-loadProfile();
+    if (!task) return;
+
+    data.tasks.push(task);
+    data.trash = data.trash.filter(item => item.id !== taskId);
+
+    saveData();
+    render();
+
+    toast("Task restored! 🌸");
+}
+
+function permanentDelete(taskId) {
+    data.trash = data.trash.filter(item => item.id !== taskId);
+
+    saveData();
+    renderTrash();
+}
+
+/* ==========================================
+   15. CUSTOM THEMES
+========================================== */
+
+document.getElementById("theme-select").addEventListener("change", function() {
+    data.theme = this.value;
+
+    applyTheme();
+    saveData();
+});
+
+function applyTheme() {
+    document.body.classList.remove(
+        "theme-light",
+        "theme-lavender",
+        "theme-peach"
+    );
+
+    if (data.theme !== "default") {
+        document.body.classList.add(data.theme);
+    }
+
+    document.getElementById("theme-select").value = data.theme;
+}
+
+/* ==========================================
+   16. PROFILE
+========================================== */
+
+document.getElementById("profile-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    data.profile = {
+        name: document.getElementById("profile-name").value,
+        email: document.getElementById("profile-email").value,
+        bio: document.getElementById("profile-bio").value
+    };
+
+    saveData();
+
+    toast("Profile saved successfully! 💗");
+});
+
+function renderProfile() {
+    document.getElementById("profile-name").value =
+        data.profile.name || "";
+
+    document.getElementById("profile-email").value =
+        data.profile.email || "";
+
+    document.getElementById("profile-bio").value =
+        data.profile.bio || "";
+}
+
+/* ==========================================
+   17. SEARCH TASKS
+========================================== */
+
+document.getElementById("search-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const query = document.getElementById("search-input")
+        .value.trim().toLowerCase();
+
+    const results = document.getElementById("search-results");
+
+    results.hidden = false;
+
+    if (!query) {
+        results.innerHTML = "<p>Please enter a task name.</p>";
+        return;
+    }
+
+    const found = data.tasks.filter(task =>
+        task.title.toLowerCase().includes(query) ||
+        task.subtasks.some(item =>
+            item.title.toLowerCase().includes(query)
+        )
+    );
+
+    results.innerHTML = found.length
+        ? found.map(taskCard).join("")
+        : "<p>No matching tasks found.</p>";
+});
+
+document.getElementById("clear-search").addEventListener("click", function() {
+    document.getElementById("search-input").value = "";
+    document.getElementById("search-results").hidden = true;
+});
+
+/* ==========================================
+   18. BACKUP AND RESTORE
+========================================== */
+
+document.getElementById("export-backup").addEventListener("click", function() {
+    const file = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "taskbloom-backup.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    toast("Backup downloaded! 💾");
+});
+
+document.getElementById("import-backup").addEventListener("change", async function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    try {
+        const imported = JSON.parse(await file.text());
+
+        if (
+            !imported ||
+            !Array.isArray(imported.tasks) ||
+            !Array.isArray(imported.habits) ||
+            !Array.isArray(imported.notes)
+        ) {
+            throw new Error("Invalid backup");
+        }
+
+        data = {
+            ...structuredClone(defaults),
+            ...imported
+        };
+
+        saveData();
+        render();
+
+        toast("Backup restored successfully! 💗");
+
+    } catch (error) {
+        toast("Invalid backup file.");
+    }
+
+    this.value = "";
+});
+
+/* ==========================================
+   19. DASHBOARD STATISTICS
+========================================== */
+
+function renderStats() {
+    const total = data.tasks.length;
+    const completed = completedTasks();
+
+    document.getElementById("total-count").textContent = total;
+    document.getElementById("completed-count").textContent = completed;
+    document.getElementById("pending-count").textContent = total - completed;
+    document.getElementById("streak-count").textContent = streakCount() + " 🔥";
+    document.getElementById("xp-count").textContent = data.xp;
+    document.getElementById("level-count").textContent = level();
+}
+
+/* ==========================================
+   20. MAIN RENDER FUNCTION
+========================================== */
+
+function render() {
+    renderTasks();
+    renderBoard();
+    renderCalendar();
+    renderHabits();
+    renderPlanner();
+    renderNotes();
+    renderGoals();
+    renderMood();
+    renderReport();
+    renderRewards();
+    renderTrash();
+    renderProfile();
+    renderStats();
+    applyTheme();
+
+    saveData();
+}
+
+/* ==========================================
+   START TASKBLOOM
+========================================== */
+
 render();
 
-document.querySelectorAll('.topbar nav a').forEach(link => {
-  link.onclick = () => {
-    document.querySelectorAll('.topbar nav a')
-      .forEach(item=>item.classList.remove('active'));
-    link.classList.add('active');
-  };
-});
+console.log("TaskBloom loaded successfully! 🪷");
