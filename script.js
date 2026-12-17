@@ -1,1150 +1,882 @@
 
-/* ==========================================
-   TASKBLOOM 🪷
-   COMPLETE JAVASCRIPT
-========================================== */
+'use strict';
 
-"use strict";
+const $ = id => document.getElementById(id);
+const KEY = 'taskbloom_data_v3';
 
-// ==========================================
-// 1. STORAGE
-// ==========================================
+let data = JSON.parse(localStorage.getItem(KEY) || '{}');
 
-const STORAGE_KEY = "taskbloom_data_v2";
-
-let appData = {
-    tasks: [],
-    profile: {
-        name: "",
-        email: "",
-        bio: "",
-        photo: ""
-    },
-    theme: "dark"
+const defaults = {
+  tasks: [], trash: [], habits: [], planner: [],
+  notes: [], goals: [], moods: {}, xp: 0,
+  earned: [], theme: 'dark',
+  profile: {name:'',email:'',bio:''}
 };
 
-function loadData() {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+data = {...defaults,...data};
 
-        if (saved) {
-            const parsed = JSON.parse(saved);
+const today = () => new Date().toLocaleDateString('en-CA');
+const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
-            appData = {
-                ...appData,
-                ...parsed,
-                profile: {
-                    ...appData.profile,
-                    ...(parsed.profile || {})
-                },
-                tasks: Array.isArray(parsed.tasks)
-                    ? parsed.tasks
-                    : []
-            };
-        }
-    } catch (error) {
-        console.error("Unable to load saved data:", error);
-    }
-}
-
-function saveData() {
-    try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(appData)
-        );
-        return true;
-    } catch (error) {
-        console.error("Unable to save data:", error);
-        showToast("Storage full! Download a backup and remove some data.");
-        return false;
-    }
-}
-
-loadData();
-
-
-// ==========================================
-// 2. HELPER FUNCTIONS
-// ==========================================
-
-function getElement(id) {
-    return document.getElementById(id);
-}
-
-function showToast(message) {
-    let toast = getElement("taskbloom-toast");
-
-    if (!toast) {
-        toast = document.createElement("div");
-        toast.id = "taskbloom-toast";
-
-        Object.assign(toast.style, {
-            position: "fixed",
-            bottom: "25px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            background: "#ff8fc2",
-            color: "#321d2b",
-            padding: "13px 22px",
-            borderRadius: "12px",
-            fontWeight: "800",
-            zIndex: "9999",
-            boxShadow: "0 5px 20px rgba(0,0,0,.25)",
-            maxWidth: "90%",
-            textAlign: "center"
-        });
-
-        document.body.appendChild(toast);
-    }
-
-    toast.textContent = message;
-    toast.style.display = "block";
-
-    clearTimeout(toast.hideTimer);
-
-    toast.hideTimer = setTimeout(() => {
-        toast.style.display = "none";
-    }, 3000);
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
 }
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  }[c]));
 }
 
-function createId() {
-    return Date.now().toString(36) +
-        Math.random().toString(36).slice(2, 8);
+function toast(message) {
+  let el = $('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = message;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
 }
 
+let filter = 'all';
+let editing = null;
+let month = new Date();
+let selectedDate = today();
+let audio = null;
+let soundSources = [];
 
-// ==========================================
-// 3. THEME SWITCHER
-// ==========================================
-
-function applyTheme() {
-    document.documentElement.setAttribute(
-        "data-theme",
-        appData.theme === "light" ? "light" : "dark"
-    );
-
-    const button = getElement("theme-toggle");
-
-    if (button) {
-        button.textContent =
-            appData.theme === "light"
-                ? "☀️ Light"
-                : "🌙 Dark";
-    }
+function awardXP(task) {
+  if (!task.xpAwarded) {
+    task.xpAwarded = true;
+    data.xp += 20;
+    toast('+20 XP! 🌷');
+  }
 }
 
-getElement("theme-toggle")?.addEventListener("click", () => {
-    appData.theme =
-        appData.theme === "dark" ? "light" : "dark";
+function completeTask(task, checked) {
+  task.completed = checked;
+  task.status = checked ? 'done' : 'todo';
+  task.completedAt = checked ? new Date().toISOString() : null;
 
-    applyTheme();
-    saveData();
-});
-
-
-// ==========================================
-// 4. TASK MANAGEMENT
-// ==========================================
-
-const taskForm = getElement("task-form");
-const taskInput = getElement("task-input");
-const taskList = getElement("task-list");
-
-let currentFilter = "all";
-let currentCategory = "all";
-let currentSearch = "";
-let editingTaskId = null;
-
-taskForm?.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const title = taskInput.value.trim();
-
-    if (!title) {
-        showToast("Please enter a task!");
-        return;
-    }
-
-    const priority = getElement("task-priority").value;
-    const category = getElement("task-category").value;
-    const dueDate = getElement("task-due-date").value;
-    const reminder = getElement("task-reminder").value;
-
-    if (editingTaskId) {
-        const task = appData.tasks.find(
-            item => item.id === editingTaskId
-        );
-
-        if (task) {
-            Object.assign(task, {
-                title,
-                priority,
-                category,
-                dueDate,
-                reminder
-            });
-        }
-
-        editingTaskId = null;
-        getElement("add-task-btn").textContent = "+ Add Task";
-
-        showToast("Task updated successfully!");
-    } else {
-        appData.tasks.push({
-            id: createId(),
-            title,
-            priority,
-            category,
-            dueDate,
-            reminder,
-            completed: false,
-            notified: false,
-            createdAt: new Date().toISOString()
-        });
-
-        showToast("New task added! ✨");
-    }
-
-    taskForm.reset();
-
-    saveData();
-    renderAll();
-});
-
-
-// ==========================================
-// 5. DISPLAY TASKS
-// ==========================================
-
-function renderTasks() {
-    if (!taskList) return;
-
-    let tasks = [...appData.tasks];
-
-    if (currentFilter === "pending") {
-        tasks = tasks.filter(task => !task.completed);
-    }
-
-    if (currentFilter === "completed") {
-        tasks = tasks.filter(task => task.completed);
-    }
-
-    if (currentCategory !== "all") {
-        tasks = tasks.filter(
-            task => task.category === currentCategory
-        );
-    }
-
-    if (currentSearch) {
-        tasks = tasks.filter(task =>
-            task.title.toLowerCase().includes(currentSearch) ||
-            task.category.toLowerCase().includes(currentSearch)
-        );
-    }
-
-    tasks.sort((a, b) => {
-        const dateA = a.dueDate || "9999-12-31";
-        const dateB = b.dueDate || "9999-12-31";
-
-        return dateA.localeCompare(dateB);
-    });
-
-    const emptyMessage = getElement("empty-message");
-
-    if (emptyMessage) {
-        emptyMessage.style.display =
-            tasks.length === 0 ? "block" : "none";
-
-        emptyMessage.textContent = currentSearch
-            ? "No matching tasks found."
-            : "No tasks yet. Add your first task! 🌷";
-    }
-
-    taskList.innerHTML = tasks.map(task => `
-        <div class="task-item ${task.completed ? "completed" : ""}"
-             data-id="${escapeHTML(task.id)}">
-
-            <div style="display:flex; align-items:center; gap:12px; flex:1; min-width:0;">
-
-                <input
-                    type="checkbox"
-                    class="complete-task"
-                    data-id="${escapeHTML(task.id)}"
-                    ${task.completed ? "checked" : ""}
-                    aria-label="Complete task"
-                >
-
-                <div style="min-width:0;">
-
-                    <div class="task-title">
-                        ${escapeHTML(task.title)}
-                    </div>
-
-                    <div class="task-meta">
-                        ${escapeHTML(task.category)}
-                        · ${escapeHTML(task.priority)}
-                        ${task.dueDate
-                            ? " · Due: " + escapeHTML(task.dueDate)
-                            : ""}
-                    </div>
-
-                    <div style="margin-top:7px; display:flex; gap:6px; flex-wrap:wrap;">
-
-                        <span class="priority">
-                            ${escapeHTML(task.priority)}
-                        </span>
-
-                        <span class="category">
-                            ${escapeHTML(task.category)}
-                        </span>
-
-                        <span class="status">
-                            ${task.completed ? "Completed" : "Pending"}
-                        </span>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="task-actions">
-
-                <button
-                    type="button"
-                    class="edit-task"
-                    data-id="${escapeHTML(task.id)}">
-                    Edit
-                </button>
-
-                <button
-                    type="button"
-                    class="delete-btn delete-task"
-                    data-id="${escapeHTML(task.id)}">
-                    Delete
-                </button>
-
-            </div>
-
-        </div>
-    `).join("");
-
-    renderStats();
+  if (checked) {
+    task.subtasks.forEach(sub => sub.completed = true);
+    awardXP(task);
+  } else {
+    task.subtasks.forEach(sub => sub.completed = false);
+    task.xpAwarded = false;
+  }
 }
 
+function streakCount() {
+  const days = new Set(
+    data.tasks.filter(t => t.completedAt)
+      .map(t => new Date(t.completedAt).toLocaleDateString('en-CA'))
+  );
 
-// ==========================================
-// 6. COMPLETE / EDIT / DELETE TASKS
-// ==========================================
+  let date = new Date();
+  let count = 0;
 
-taskList?.addEventListener("change", event => {
-    if (!event.target.matches(".complete-task")) return;
+  if (!days.has(today())) date.setDate(date.getDate()-1);
 
-    const id = event.target.dataset.id;
+  while (days.has(date.toLocaleDateString('en-CA'))) {
+    count++;
+    date.setDate(date.getDate()-1);
+  }
 
-    const task = appData.tasks.find(
-        item => item.id === id
-    );
-
-    if (!task) return;
-
-    task.completed = event.target.checked;
-
-    saveData();
-    renderAll();
-
-    showToast(
-        task.completed
-            ? "Great job! Task completed 🎉"
-            : "Task moved to pending."
-    );
-});
-
-taskList?.addEventListener("click", event => {
-    const editButton = event.target.closest(".edit-task");
-    const deleteButton = event.target.closest(".delete-task");
-
-    if (editButton) {
-        const task = appData.tasks.find(
-            item => item.id === editButton.dataset.id
-        );
-
-        if (!task) return;
-
-        taskInput.value = task.title;
-        getElement("task-priority").value = task.priority;
-        getElement("task-category").value = task.category;
-        getElement("task-due-date").value = task.dueDate || "";
-        getElement("task-reminder").value = task.reminder || "";
-
-        editingTaskId = task.id;
-
-        getElement("add-task-btn").textContent = "Update Task";
-
-        taskInput.focus();
-        getElement("tasks").scrollIntoView({
-            behavior: "smooth"
-        });
-    }
-
-    if (deleteButton) {
-        const confirmed = confirm(
-            "Are you sure you want to delete this task?"
-        );
-
-        if (!confirmed) return;
-
-        appData.tasks = appData.tasks.filter(
-            item => item.id !== deleteButton.dataset.id
-        );
-
-        saveData();
-        renderAll();
-        showToast("Task deleted.");
-    }
-});
-
-
-// ==========================================
-// 7. TASK FILTERS
-// ==========================================
-
-document.querySelectorAll(".filter-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        currentFilter = button.dataset.filter;
-
-        document.querySelectorAll(".filter-btn").forEach(btn => {
-            btn.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        renderTasks();
-    });
-});
-
-getElement("category-filter")?.addEventListener("change", event => {
-    currentCategory = event.target.value;
-    renderTasks();
-});
-
-
-// ==========================================
-// 8. SEARCH TASKS
-// ==========================================
-
-const searchForm = getElement("search-form");
-const searchInput = getElement("search-input");
-const searchResults = getElement("search-results");
-
-searchForm?.addEventListener("submit", event => {
-    event.preventDefault();
-
-    currentSearch = searchInput.value.trim().toLowerCase();
-
-    if (!currentSearch) {
-        showToast("Enter something to search!");
-        return;
-    }
-
-    const results = appData.tasks.filter(task =>
-        task.title.toLowerCase().includes(currentSearch) ||
-        task.category.toLowerCase().includes(currentSearch)
-    );
-
-    searchResults.classList.add("visible");
-
-    searchResults.innerHTML = `
-        <div class="panel">
-            <h2>Search Results 🔍</h2>
-            <p style="color:var(--muted); margin-bottom:15px;">
-                ${results.length} task(s) found.
-            </p>
-            <div id="search-result-list" class="task-list"></div>
-        </div>
-    `;
-
-    const resultList = getElement("search-result-list");
-
-    resultList.innerHTML = results.map(task => `
-        <div class="task-item ${task.completed ? "completed" : ""}">
-
-            <div>
-                <div class="task-title">
-                    ${escapeHTML(task.title)}
-                </div>
-
-                <div class="task-meta">
-                    ${escapeHTML(task.category)}
-                    · ${escapeHTML(task.priority)}
-                    · ${task.completed ? "Completed" : "Pending"}
-                </div>
-            </div>
-
-            <button
-                type="button"
-                class="search-open-task"
-                data-id="${escapeHTML(task.id)}">
-                View Task
-            </button>
-
-        </div>
-    `).join("") || `
-        <p style="color:var(--muted);">
-            No matching tasks found.
-        </p>
-    `;
-
-    searchResults.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-});
-
-searchResults?.addEventListener("click", event => {
-    const button = event.target.closest(".search-open-task");
-
-    if (!button) return;
-
-    currentSearch = "";
-    searchInput.value = "";
-    searchResults.classList.remove("visible");
-    searchResults.innerHTML = "";
-
-    currentFilter = "all";
-    currentCategory = "all";
-
-    getElement("category-filter").value = "all";
-
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-        btn.classList.toggle(
-            "active",
-            btn.dataset.filter === "all"
-        );
-    });
-
-    renderTasks();
-
-    getElement("tasks").scrollIntoView({
-        behavior: "smooth"
-    });
-});
-
-getElement("clear-search")?.addEventListener("click", () => {
-    searchInput.value = "";
-    currentSearch = "";
-
-    searchResults.classList.remove("visible");
-    searchResults.innerHTML = "";
-
-    renderTasks();
-});
-
-
-// ==========================================
-// 9. PRODUCTIVITY STATISTICS
-// ==========================================
+  return count;
+}
 
 function renderStats() {
-    const total = appData.tasks.length;
+  const completed = data.tasks.filter(t => t.completed).length;
+  const total = data.tasks.length;
 
-    const completed = appData.tasks.filter(
-        task => task.completed
-    ).length;
+  $('total-count').textContent = total;
+  $('completed-count').textContent = completed;
+  $('pending-count').textContent = total-completed;
+  $('progress-count').textContent =
+    (total ? Math.round(completed/total*100) : 0) + '%';
 
-    const pending = total - completed;
-
-    const percentage = total
-        ? Math.round((completed / total) * 100)
-        : 0;
-
-    getElement("total-count").textContent = total;
-    getElement("completed-count").textContent = completed;
-    getElement("pending-count").textContent = pending;
-    getElement("progress-count").textContent = percentage + "%";
+  $('streak-count').textContent = streakCount() + ' days';
+  $('xp-count').textContent = data.xp;
 }
 
+function renderTasks() {
+  const category = $('category-filter').value;
 
-// ==========================================
-// 10. CALENDAR
-// ==========================================
+  const tasks = data.tasks.filter(task =>
+    (filter === 'all' ||
+      (filter === 'completed' ? task.completed : !task.completed)) &&
+    (category === 'all' || task.category === category)
+  );
 
-let calendarDate = new Date();
-let selectedCalendarDate = null;
+  $('task-list').innerHTML = tasks.map(task => {
+    const total = task.subtasks.length;
+    const done = task.subtasks.filter(s => s.completed).length;
+
+    return `
+      <article class="task-card ${task.completed ? 'completed':''}"
+        data-id="${escapeHTML(task.id)}">
+
+        <div class="task-line">
+          <input type="checkbox" data-main
+            ${task.completed ? 'checked':''}>
+          <div>
+            <div class="task-title">${escapeHTML(task.title)}</div>
+            <div class="meta">
+              <span class="pill ${escapeHTML(task.priority)}">
+                ${escapeHTML(task.priority)}
+              </span>
+              <span class="pill">${escapeHTML(task.category)}</span>
+              ${task.dueDate ? `<span class="pill">Due ${escapeHTML(task.dueDate)}</span>`:''}
+            </div>
+          </div>
+        </div>
+
+        ${total ? `
+          <div class="subtasks">
+            ${task.subtasks.map((sub,index) => `
+              <label class="subtask ${sub.completed?'done':''}">
+                <input type="checkbox" data-sub="${index}"
+                  ${sub.completed?'checked':''}>
+                <span>${escapeHTML(sub.text)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="sub-progress">
+            <span style="width:${Math.round(done/total*100)}%"></span>
+          </div>
+          <small>${done}/${total} subtasks completed</small>
+        `:''}
+
+        <div class="actions">
+          <button class="mini" data-edit>Edit</button>
+          <button class="mini" data-move>Move stage</button>
+          <button class="mini" data-delete>Delete</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  $('empty-message').hidden = tasks.length > 0;
+
+  document.querySelectorAll('.task-card').forEach(card => {
+    const task = data.tasks.find(t => t.id === card.dataset.id);
+
+    card.querySelector('[data-main]').onchange = e => {
+      completeTask(task,e.target.checked);
+      render();
+    };
+
+    card.querySelectorAll('[data-sub]').forEach(box => {
+      box.onchange = () => {
+        task.subtasks[Number(box.dataset.sub)].completed = box.checked;
+
+        if (task.subtasks.length &&
+            task.subtasks.every(s => s.completed)) {
+          task.completed = true;
+          task.status = 'done';
+          task.completedAt = new Date().toISOString();
+          awardXP(task);
+        } else {
+          task.completed = false;
+          task.status = 'todo';
+          task.completedAt = null;
+          task.xpAwarded = false;
+        }
+
+        render();
+      };
+    });
+
+    card.querySelector('[data-edit]').onclick = () => editTask(task);
+
+    card.querySelector('[data-move]').onclick = () => {
+      task.status =
+        task.status === 'todo' ? 'doing' :
+        task.status === 'doing' ? 'done' : 'todo';
+
+      if (task.status === 'done') completeTask(task,true);
+      else {
+        task.completed = false;
+        task.completedAt = null;
+        task.xpAwarded = false;
+      }
+
+      render();
+    };
+
+    card.querySelector('[data-delete]').onclick = () => {
+      data.trash.push({...task});
+      data.tasks = data.tasks.filter(t => t.id !== task.id);
+      render();
+    };
+  });
+}
+
+function editTask(task) {
+  editing = task.id;
+
+  $('task-input').value = task.title;
+  $('task-priority').value = task.priority;
+  $('task-category').value = task.category;
+  $('task-due-date').value = task.dueDate || '';
+  $('task-start').value = task.startTime || '';
+  $('task-end').value = task.endTime || '';
+  $('task-subtasks').value =
+    task.subtasks.map(s => s.text).join('\n');
+
+  $('add-task-btn').textContent = 'Save Changes';
+  $('cancel-edit').hidden = false;
+  $('tasks').scrollIntoView({behavior:'smooth'});
+}
+
+$('task-form').onsubmit = e => {
+  e.preventDefault();
+
+  const title = $('task-input').value.trim();
+
+  const subtasks = $('task-subtasks').value
+    .split(/\n|,/)
+    .map(x => x.trim())
+    .filter(Boolean)
+    .map(text => ({text,completed:false}));
+
+  if (editing) {
+    const task = data.tasks.find(t => t.id === editing);
+
+    Object.assign(task,{
+      title,
+      priority:$('task-priority').value,
+      category:$('task-category').value,
+      dueDate:$('task-due-date').value,
+      startTime:$('task-start').value,
+      endTime:$('task-end').value,
+      subtasks
+    });
+
+    task.completed = false;
+    task.status = 'todo';
+    task.completedAt = null;
+    task.xpAwarded = false;
+  } else {
+    data.tasks.unshift({
+      id:makeId(),
+      title,
+      priority:$('task-priority').value,
+      category:$('task-category').value,
+      dueDate:$('task-due-date').value,
+      startTime:$('task-start').value,
+      endTime:$('task-end').value,
+      subtasks,
+      completed:false,
+      status:'todo',
+      createdAt:new Date().toISOString()
+    });
+  }
+
+  editing = null;
+  $('task-form').reset();
+  $('add-task-btn').textContent = '＋ Add Task';
+  $('cancel-edit').hidden = true;
+
+  render();
+  toast('Task saved!');
+};
+
+$('cancel-edit').onclick = () => {
+  editing = null;
+  $('task-form').reset();
+  $('add-task-btn').textContent = '＋ Add Task';
+  $('cancel-edit').hidden = true;
+};
+
+$('task-filters').onclick = e => {
+  if (!e.target.dataset.filter) return;
+
+  filter = e.target.dataset.filter;
+  document.querySelectorAll('.filter').forEach(b =>
+    b.classList.toggle('active',b === e.target)
+  );
+  renderTasks();
+};
+
+$('category-filter').onchange = renderTasks;
+
+function renderBoard() {
+  const columns = [
+    ['todo','kanban-todo'],
+    ['doing','kanban-doing'],
+    ['done','kanban-done']
+  ];
+
+  columns.forEach(([status,id]) => {
+    $(id).innerHTML = data.tasks
+      .filter(t => t.status === status)
+      .map(t => `
+        <article>
+          ${escapeHTML(t.title)}
+          <select data-stage="${escapeHTML(t.id)}">
+            <option value="todo" ${status==='todo'?'selected':''}>To Do</option>
+            <option value="doing" ${status==='doing'?'selected':''}>In Progress</option>
+            <option value="done" ${status==='done'?'selected':''}>Done</option>
+          </select>
+        </article>
+      `).join('') || '<small>Nothing here yet.</small>';
+  });
+
+  document.querySelectorAll('[data-stage]').forEach(select => {
+    select.onchange = () => {
+      const task = data.tasks.find(t => t.id === select.dataset.stage);
+      if (select.value === 'done') completeTask(task,true);
+      else {
+        task.status = select.value;
+        task.completed = false;
+        task.completedAt = null;
+      }
+      render();
+    };
+  });
+}
 
 function renderCalendar() {
-    const container = getElement("calendar-container");
+  const year = month.getFullYear();
+  const mon = month.getMonth();
+  const first = new Date(year,mon,1).getDay();
+  const count = new Date(year,mon+1,0).getDate();
 
-    if (!container) return;
+  $('calendar-month').textContent =
+    month.toLocaleDateString(undefined,{month:'long',year:'numeric'});
 
-    const year = calendarDate.getFullYear();
-    const month = calendarDate.getMonth();
+  let html = '';
 
-    const firstDay = new Date(year, month, 1).getDay();
-    const totalDays = new Date(year, month + 1, 0).getDate();
+  for (let i=0;i<first;i++) html += '<span></span>';
 
-    getElement("calendar-month").textContent =
-        calendarDate.toLocaleDateString("en-US", {
-            month: "long",
-            year: "numeric"
-        });
+  for (let day=1;day<=count;day++) {
+    const date = new Date(year,mon,day).toLocaleDateString('en-CA');
+    const tasks = data.tasks.filter(t => t.dueDate === date);
+    const completed = tasks.filter(t => t.completed).length;
 
-    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let classes = 'day';
 
-    let html = weekdays.map(day => `
-        <div style="color:var(--accent); font-weight:900;">
-            ${day}
-        </div>
-    `).join("");
+    if (date === today()) classes += ' today';
+    if (tasks.length && completed === tasks.length) classes += ' all-done';
+    else if (completed) classes += ' progress';
+    if (date === selectedDate) classes += ' selected';
 
-    for (let i = 0; i < firstDay; i++) {
-        html += `<div></div>`;
-    }
-
-    const today = new Date();
-
-    for (let day = 1; day <= totalDays; day++) {
-        const date = new Date(year, month, day);
-        const dateString = [
-            year,
-            String(month + 1).padStart(2, "0"),
-            String(day).padStart(2, "0")
-        ].join("-");
-
-        const isToday =
-            date.toDateString() === today.toDateString();
-
-        const hasTask = appData.tasks.some(
-            task => task.dueDate === dateString
-        );
-
-        const isSelected = selectedCalendarDate === dateString;
-
-        html += `
-            <button
-                type="button"
-                class="calendar-day ${isToday ? "today" : ""} ${hasTask ? "has-task" : ""}"
-                data-date="${dateString}"
-                style="
-                    background:${isSelected ? "var(--accent)" : ""};
-                    color:${isSelected ? "#321d2b" : ""};
-                    position:relative;
-                ">
-                ${day}
-                ${hasTask ? '<span style="color:var(--accent);"> ●</span>' : ""}
-            </button>
-        `;
-    }
-
-    container.innerHTML = html;
-
-    renderCalendarDayTasks();
-}
-
-function renderCalendarDayTasks() {
-    const output = getElement("calendar-day-tasks");
-
-    if (!output) return;
-
-    if (!selectedCalendarDate) {
-        output.innerHTML = `
-            <p style="color:var(--muted);">
-                Select a date to view your tasks.
-            </p>
-        `;
-        return;
-    }
-
-    const tasks = appData.tasks.filter(
-        task => task.dueDate === selectedCalendarDate
-    );
-
-    output.innerHTML = `
-        <h3 style="margin-bottom:10px;">
-            Tasks on ${escapeHTML(selectedCalendarDate)}
-        </h3>
-
-        ${tasks.length
-            ? tasks.map(task => `
-                <p style="padding:8px 0; border-bottom:1px solid var(--border);">
-                    ${task.completed ? "☑" : "○"}
-                    ${escapeHTML(task.title)}
-                </p>
-            `).join("")
-            : '<p style="color:var(--muted);">No tasks on this date.</p>'
-        }
+    html += `
+      <button class="${classes}" data-date="${date}">
+        ${day}${tasks.length ? '<i></i>':''}
+      </button>
     `;
+  }
+
+  $('calendar-container').innerHTML = html;
+
+  document.querySelectorAll('[data-date]').forEach(button => {
+    button.onclick = () => {
+      selectedDate = button.dataset.date;
+      renderCalendar();
+    };
+  });
+
+  const tasks = data.tasks.filter(t => t.dueDate === selectedDate);
+
+  $('calendar-day-tasks').innerHTML =
+    `<b>${selectedDate}</b><br>` +
+    (tasks.map(t => (t.completed?'☑ ':'☐ ')+escapeHTML(t.title)).join('<br>')
+      || 'No tasks due this day.');
 }
 
-getElement("calendar-container")?.addEventListener("click", event => {
-    const button = event.target.closest(".calendar-day");
+$('prev-month').onclick = () => {
+  month.setMonth(month.getMonth()-1);
+  renderCalendar();
+};
 
-    if (!button) return;
+$('next-month').onclick = () => {
+  month.setMonth(month.getMonth()+1);
+  renderCalendar();
+};
 
-    selectedCalendarDate = button.dataset.date;
+$('habit-form').onsubmit = e => {
+  e.preventDefault();
+  data.habits.push({id:makeId(),name:$('habit-input').value.trim(),days:[]});
+  $('habit-form').reset();
+  render();
+};
 
-    renderCalendar();
-});
+function renderHabits() {
+  $('habit-list').innerHTML = data.habits.map(h => `
+    <div class="row">
+      <label>
+        <input type="checkbox" data-habit="${h.id}"
+          ${(h.days||[]).includes(today())?'checked':''}>
+        ${escapeHTML(h.name)}
+      </label>
+      <small>${(h.days||[]).length} check-ins</small>
+      <button class="mini" data-habit-del="${h.id}">×</button>
+    </div>
+  `).join('') || '<small>Add a habit to build a routine.</small>';
 
-getElement("prev-month")?.addEventListener("click", () => {
-    calendarDate.setMonth(calendarDate.getMonth() - 1);
-    renderCalendar();
-});
+  document.querySelectorAll('[data-habit]').forEach(box => {
+    box.onchange = () => {
+      const habit = data.habits.find(h => h.id === box.dataset.habit);
+      habit.days = habit.days || [];
+      habit.days = box.checked
+        ? [...habit.days,today()]
+        : habit.days.filter(x => x !== today());
 
-getElement("next-month")?.addEventListener("click", () => {
-    calendarDate.setMonth(calendarDate.getMonth() + 1);
-    renderCalendar();
-});
+      if (box.checked) data.xp += 5;
+      render();
+    };
+  });
 
-
-// ==========================================
-// 11. POMODORO TIMER
-// ==========================================
-
-let timerSeconds = 25 * 60;
-let timerInterval = null;
-let selectedMinutes = 25;
-
-function updateTimerDisplay() {
-    const minutes = Math.floor(timerSeconds / 60);
-    const seconds = timerSeconds % 60;
-
-    getElement("timer-display").textContent =
-        String(minutes).padStart(2, "0") +
-        ":" +
-        String(seconds).padStart(2, "0");
+  document.querySelectorAll('[data-habit-del]').forEach(button => {
+    button.onclick = () => {
+      data.habits = data.habits.filter(h => h.id !== button.dataset.habitDel);
+      render();
+    };
+  });
 }
 
-function stopTimer() {
-    clearInterval(timerInterval);
-    timerInterval = null;
+$('planner-form').onsubmit = e => {
+  e.preventDefault();
+  data.planner.push({
+    id:makeId(),
+    title:$('planner-title').value,
+    time:$('planner-time').value,
+    done:false
+  });
+  $('planner-form').reset();
+  render();
+};
+
+function renderPlanner() {
+  data.planner.sort((a,b)=>a.time.localeCompare(b.time));
+
+  $('planner-list').innerHTML = data.planner.map(p => `
+    <div class="row">
+      <label>
+        <input type="checkbox" data-plan="${p.id}" ${p.done?'checked':''}>
+        ${escapeHTML(p.time)} · ${escapeHTML(p.title)}
+      </label>
+      <button class="mini" data-plan-del="${p.id}">×</button>
+    </div>
+  `).join('') || '<small>Add your time blocks.</small>';
+
+  document.querySelectorAll('[data-plan]').forEach(box => {
+    box.onchange = () => {
+      data.planner.find(p => p.id === box.dataset.plan).done = box.checked;
+      save();
+    };
+  });
+
+  document.querySelectorAll('[data-plan-del]').forEach(button => {
+    button.onclick = () => {
+      data.planner = data.planner.filter(p => p.id !== button.dataset.planDel);
+      render();
+    };
+  });
 }
 
-function startTimer() {
-    if (timerInterval) return;
+$('note-form').onsubmit = e => {
+  e.preventDefault();
+  data.notes.unshift({
+    id:makeId(),
+    title:$('note-title').value,
+    body:$('note-body').value
+  });
+  $('note-form').reset();
+  render();
+};
 
-    if (timerSeconds <= 0) {
-        timerSeconds = selectedMinutes * 60;
+function renderNotes() {
+  $('notes-list').innerHTML = data.notes.map(note => `
+    <article class="row">
+      <div>
+        <b>${escapeHTML(note.title)}</b>
+        <p>${escapeHTML(note.body)}</p>
+      </div>
+      <button class="mini" data-note="${note.id}">Delete</button>
+    </article>
+  `).join('') || '<small>No notes saved.</small>';
+
+  document.querySelectorAll('[data-note]').forEach(button => {
+    button.onclick = () => {
+      data.notes = data.notes.filter(n => n.id !== button.dataset.note);
+      render();
+    };
+  });
+}
+
+$('goal-form').onsubmit = e => {
+  e.preventDefault();
+  data.goals.push({id:makeId(),text:$('goal-input').value,done:false});
+  $('goal-form').reset();
+  render();
+};
+
+function renderGoals() {
+  $('goals-list').innerHTML = data.goals.map(goal => `
+    <div class="row">
+      <label>
+        <input type="checkbox" data-goal="${goal.id}" ${goal.done?'checked':''}>
+        ${escapeHTML(goal.text)}
+      </label>
+      <button class="mini" data-goal-del="${goal.id}">×</button>
+    </div>
+  `).join('') || '<small>Add a goal.</small>';
+
+  document.querySelectorAll('[data-goal]').forEach(box => {
+    box.onchange = () => {
+      const goal = data.goals.find(g => g.id === box.dataset.goal);
+      goal.done = box.checked;
+      if (box.checked) data.xp += 15;
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-goal-del]').forEach(button => {
+    button.onclick = () => {
+      data.goals = data.goals.filter(g => g.id !== button.dataset.goalDel);
+      render();
+    };
+  });
+}
+
+document.querySelectorAll('[data-mood]').forEach(button => {
+  button.onclick = () => {
+    data.moods[today()] = button.dataset.mood;
+    render();
+  };
+});
+
+function renderMood() {
+  $('mood-status').textContent = data.moods[today()]
+    ? 'Today: '+data.moods[today()]
+    : 'No mood recorded today.';
+
+  document.querySelectorAll('[data-mood]').forEach(button => {
+    button.classList.toggle('selected',
+      button.dataset.mood === data.moods[today()]);
+  });
+}
+
+function playSound(kind) {
+  soundSources.forEach(source => {
+    try { source.stop(); } catch(e) {}
+  });
+  soundSources = [];
+
+  if (audio) {
+    audio.close();
+    audio = null;
+  }
+
+  if (kind === 'stop') {
+    $('sound-status').textContent = 'Sound is off.';
+    return;
+  }
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  audio = new AudioContextClass();
+
+  if (kind === 'calm') {
+    [220,277,330].forEach(frequency => {
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.frequency.value = frequency;
+      gain.gain.value = .015;
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start();
+      soundSources.push(oscillator);
+    });
+  } else {
+    const buffer = audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+
+    for (let i=0;i<samples.length;i++) {
+      samples[i] = Math.random()*2-1;
     }
 
-    timerInterval = setInterval(() => {
-        timerSeconds--;
+    const source = audio.createBufferSource();
+    const filterNode = audio.createBiquadFilter();
+    const gain = audio.createGain();
 
-        updateTimerDisplay();
+    source.buffer = buffer;
+    source.loop = true;
+    filterNode.type = 'lowpass';
+    filterNode.frequency.value = 650;
+    gain.gain.value = .05;
 
-        if (timerSeconds <= 0) {
-            stopTimer();
+    source.connect(filterNode);
+    filterNode.connect(gain);
+    gain.connect(audio.destination);
+    source.start();
+    soundSources.push(source);
+  }
 
-            showToast("Time is up! Great work! 🎉");
-
-            if ("Notification" in window &&
-                Notification.permission === "granted") {
-                new Notification("TaskBloom", {
-                    body: "Your timer is complete!"
-                });
-            }
-        }
-    }, 1000);
+  $('sound-status').textContent = 'Ambient sound playing.';
 }
 
-getElement("start-timer")?.addEventListener("click", startTimer);
-
-getElement("pause-timer")?.addEventListener("click", () => {
-    stopTimer();
+document.querySelectorAll('[data-sound]').forEach(button => {
+  button.onclick = () => playSound(button.dataset.sound);
 });
 
-getElement("reset-timer")?.addEventListener("click", () => {
-    stopTimer();
-    timerSeconds = selectedMinutes * 60;
-    updateTimerDisplay();
-});
+function renderReport() {
+  const start = new Date();
+  start.setDate(start.getDate()-6);
+  start.setHours(0,0,0,0);
 
-document.querySelectorAll(".mode-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        stopTimer();
+  const created = data.tasks.filter(t => new Date(t.createdAt) >= start);
+  const completed = data.tasks.filter(t =>
+    t.completedAt && new Date(t.completedAt) >= start
+  );
 
-        selectedMinutes = Number(button.dataset.minutes);
-        timerSeconds = selectedMinutes * 60;
+  $('week-created').textContent = created.length;
+  $('week-completed').textContent = completed.length;
+  $('week-rate').textContent =
+    (created.length ? Math.round(completed.length/created.length*100):0)+'%';
 
-        document.querySelectorAll(".mode-btn").forEach(btn => {
-            btn.classList.remove("active");
-        });
+  $('weekly-bars').innerHTML = Array.from({length:7},(_,i) => {
+    const date = new Date();
+    date.setDate(date.getDate()-(6-i));
+    const key = date.toLocaleDateString('en-CA');
 
-        button.classList.add("active");
+    const count = data.tasks.filter(t =>
+      t.completedAt &&
+      new Date(t.completedAt).toLocaleDateString('en-CA') === key
+    ).length;
 
-        const labels = {
-            25: "Focus Time",
-            5: "Short Break",
-            15: "Long Break"
-        };
+    return `
+      <div>
+        <i style="height:${Math.max(4,count*22)}%"></i>
+        <small>${date.toLocaleDateString(undefined,{weekday:'short'})}</small>
+      </div>
+    `;
+  }).join('');
+}
 
-        getElement("timer-mode-label").textContent =
-            labels[selectedMinutes] || "Focus Time";
-
-        updateTimerDisplay();
-    });
-});
-
-
-// ==========================================
-// 12. DAILY MOTIVATION
-// ==========================================
-
-const quotes = [
-    "Small steps every day lead to big achievements.",
-    "Believe in yourself and everything is possible.",
-    "Your only limit is your mind.",
-    "Don't stop until you are proud.",
-    "Dream big. Start small. Act now.",
-    "Progress is better than perfection.",
-    "Every day is a fresh start.",
-    "You are stronger than your excuses.",
-    "Focus on your goals, not your distractions.",
-    "Make yourself proud today!"
+const badges = [
+  ['🌱','First task',()=>data.tasks.some(t=>t.completed)],
+  ['🌷','5 completed',()=>data.tasks.filter(t=>t.completed).length>=5],
+  ['🌸','10 completed',()=>data.tasks.filter(t=>t.completed).length>=10],
+  ['🔥','3-day streak',()=>streakCount()>=3],
+  ['🌿','Habit builder',()=>data.habits.some(h=>(h.days||[]).length>=5)],
+  ['🎯','Goal getter',()=>data.goals.some(g=>g.done)]
 ];
 
-function newQuote() {
-    const randomIndex = Math.floor(
-        Math.random() * quotes.length
-    );
+function renderRewards() {
+  const level = Math.floor(data.xp/100)+1;
+  const progress = data.xp%100;
 
-    getElement("quote-text").textContent =
-        "“" + quotes[randomIndex] + "”";
+  $('reward-xp').textContent = data.xp+' XP';
+  $('level-label').textContent = 'Level '+level;
+  $('xp-progress').style.width = progress+'%';
+  $('xp-next').textContent = (100-progress)+' XP to next level';
+
+  badges.forEach(([emoji,name,test],i) => {
+    if (test()) data.earned.push(i);
+  });
+
+  data.earned = [...new Set(data.earned)];
+
+  $('badges-list').innerHTML = badges.map(([emoji,name],i) => `
+    <span class="badge ${data.earned.includes(i)?'earned':''}">
+      ${emoji} ${name} ${data.earned.includes(i)?'✓':'🔒'}
+    </span>
+  `).join('');
 }
 
-getElement("new-quote-btn")?.addEventListener("click", newQuote);
+$('assistant-btn').onclick = () => {
+  const pending = data.tasks.filter(t=>!t.completed)
+    .sort((a,b)=>({High:0,Medium:1,Low:2}[a.priority]-
+                  {High:0,Medium:1,Low:2}[b.priority]));
 
+  $('assistant-result').textContent = pending.length
+    ? `Your suggested plan:
+1. Start with: ${pending[0].title}
+2. Break it into one small step.
+3. Focus for 25 minutes.
+4. Tick off your progress and earn XP.`
+    : 'Everything is complete! Celebrate your progress. 🌸';
+};
 
-// ==========================================
-// 13. PROFILE MANAGEMENT
-// ==========================================
+function renderTrash() {
+  $('trash-list').innerHTML = data.trash.map(task => `
+    <div class="row">
+      <span>${escapeHTML(task.title)}</span>
+      <span>
+        <button class="mini" data-restore="${task.id}">Restore</button>
+        <button class="mini" data-purge="${task.id}">Delete forever</button>
+      </span>
+    </div>
+  `).join('') || '<small>Recycle bin is empty.</small>';
 
-const profileForm = getElement("profile-form");
-const photoInput = getElement("profile-photo");
-
-function renderProfile() {
-    const profile = appData.profile;
-
-    getElement("profile-name").value = profile.name || "";
-    getElement("profile-email").value = profile.email || "";
-    getElement("profile-bio").value = profile.bio || "";
-
-    const preview = getElement("profile-preview");
-    const placeholder = getElement("profile-placeholder");
-
-    if (profile.photo) {
-        preview.src = profile.photo;
-        preview.style.display = "block";
-
-        if (placeholder) {
-            placeholder.style.display = "none";
-        }
-    } else {
-        preview.style.display = "none";
-
-        if (placeholder) {
-            placeholder.style.display = "flex";
-        }
-    }
-
-    getElement("welcome-heading").innerHTML =
-        profile.name
-            ? `Welcome back, <span>${escapeHTML(profile.name)}</span>! 🪷`
-            : `Welcome to <span>TaskBloom!</span> 🪷`;
-}
-
-photoInput?.addEventListener("change", event => {
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        showToast("Please select a valid image.");
-        return;
-    }
-
-    if (file.size > 1024 * 1024) {
-        showToast("Please select an image smaller than 1 MB.");
-        photoInput.value = "";
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        appData.profile.photo = reader.result;
-
-        if (saveData()) {
-            renderProfile();
-            showToast("Profile photo saved!");
-        }
+  document.querySelectorAll('[data-restore]').forEach(button => {
+    button.onclick = () => {
+      const task = data.trash.find(t=>t.id===button.dataset.restore);
+      data.tasks.push(task);
+      data.trash = data.trash.filter(t=>t.id!==task.id);
+      render();
     };
+  });
 
-    reader.onerror = () => {
-        showToast("Unable to read this image.");
+  document.querySelectorAll('[data-purge]').forEach(button => {
+    button.onclick = () => {
+      data.trash = data.trash.filter(t=>t.id!==button.dataset.purge);
+      render();
     };
+  });
+}
 
-    reader.readAsDataURL(file);
-});
+$('empty-trash').onclick = () => {
+  if (confirm('Permanently empty recycle bin?')) {
+    data.trash = [];
+    render();
+  }
+};
 
-profileForm?.addEventListener("submit", event => {
-    event.preventDefault();
+function applyTheme() {
+  document.documentElement.dataset.theme = data.theme;
+  $('theme-select').value = data.theme;
+  $('theme-toggle').textContent =
+    data.theme === 'light' ? '☀️ Theme':'🌙 Theme';
+}
 
-    appData.profile.name =
-        getElement("profile-name").value.trim();
+$('theme-toggle').onclick = () => {
+  const themes = ['dark','light','lavender','peach'];
+  const index = themes.indexOf(data.theme);
+  data.theme = themes[(index+1)%themes.length];
+  applyTheme();
+  save();
+};
 
-    appData.profile.email =
-        getElement("profile-email").value.trim();
+$('theme-select').onchange = () => {
+  data.theme = $('theme-select').value;
+  applyTheme();
+  save();
+};
 
-    appData.profile.bio =
-        getElement("profile-bio").value.trim();
+$('search-form').onsubmit = e => {
+  e.preventDefault();
 
-    if (saveData()) {
-        renderProfile();
-        showToast("Profile saved successfully! 💗");
+  const query = $('search-input').value.toLowerCase();
+
+  const tasks = data.tasks.filter(t =>
+    t.title.toLowerCase().includes(query) ||
+    t.subtasks.some(s=>s.text.toLowerCase().includes(query))
+  );
+
+  const notes = data.notes.filter(n =>
+    (n.title+n.body).toLowerCase().includes(query)
+  );
+
+  $('search-results').hidden = false;
+  $('search-results').innerHTML = `
+    <b>Search Results</b>
+    <p>${tasks.map(t=>'☐ '+escapeHTML(t.title)).join('<br>')}</p>
+    <p>${notes.map(n=>'🗒️ '+escapeHTML(n.title)).join('<br>')}</p>
+    <small>${tasks.length} tasks · ${notes.length} notes</small>
+  `;
+};
+
+$('clear-search').onclick = () => {
+  $('search-input').value = '';
+  $('search-results').hidden = true;
+};
+
+$('profile-form').onsubmit = e => {
+  e.preventDefault();
+
+  data.profile = {
+    name:$('profile-name').value,
+    email:$('profile-email').value,
+    bio:$('profile-bio').value
+  };
+
+  save();
+  toast('Profile saved!');
+};
+
+function loadProfile() {
+  $('profile-name').value = data.profile.name || '';
+  $('profile-email').value = data.profile.email || '';
+  $('profile-bio').value = data.profile.bio || '';
+}
+
+$('export-backup').onclick = () => {
+  const file = new Blob([JSON.stringify(data,null,2)],
+    {type:'application/json'});
+
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(file);
+
+  link.href = url;
+  link.download = 'taskbloom-backup.json';
+  link.click();
+
+  URL.revokeObjectURL(url);
+  $('backup-status').textContent = 'Backup exported successfully!';
+};
+
+$('import-backup').onchange = async e => {
+  try {
+    const imported = JSON.parse(await e.target.files[0].text());
+
+    if (!Array.isArray(imported.tasks)) {
+      throw new Error('Invalid backup');
     }
-});
 
-
-// ==========================================
-// 14. DUE DATE REMINDERS
-// ==========================================
-
-function checkReminders() {
-    const now = new Date();
-
-    appData.tasks.forEach(task => {
-        if (!task.reminder || task.completed || task.notified) {
-            return;
-        }
-
-        const reminderTime = new Date(task.reminder);
-
-        if (
-            !Number.isNaN(reminderTime.getTime()) &&
-            reminderTime <= now
-        ) {
-            showToast("Reminder: " + task.title);
-
-            if (
-                "Notification" in window &&
-                Notification.permission === "granted"
-            ) {
-                new Notification("TaskBloom Reminder", {
-                    body: task.title
-                });
-            }
-
-            task.notified = true;
-            saveData();
-        }
-    });
-}
-
-if ("Notification" in window &&
-    Notification.permission === "default") {
-
-    // Ask only when the user chooses to enable reminders.
-    // Browser notifications may require HTTPS or localhost.
-}
-
-const reminderPermissionButton = document.createElement("button");
-reminderPermissionButton.type = "button";
-reminderPermissionButton.textContent = "Enable Notifications";
-reminderPermissionButton.style.marginTop = "10px";
-
-reminderPermissionButton.addEventListener("click", async () => {
-    if (!("Notification" in window)) {
-        showToast("Notifications are not supported in this browser.");
-        return;
-    }
-
-    const permission = await Notification.requestPermission();
-
-    showToast(
-        permission === "granted"
-            ? "Notifications enabled!"
-            : "Notification permission not granted."
-    );
-});
-
-getElement("tasks")?.appendChild(reminderPermissionButton);
-
-setInterval(checkReminders, 15000);
-
-
-// ==========================================
-// 15. LOCAL BACKUP - DOWNLOAD
-// ==========================================
-
-getElement("export-backup")?.addEventListener("click", () => {
-    const backup = {
-        ...appData,
-        backupDate: new Date().toISOString(),
-        appName: "TaskBloom"
-    };
-
-    const blob = new Blob(
-        [JSON.stringify(backup, null, 2)],
-        { type: "application/json" }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download =
-        "TaskBloom-Backup-" +
-        new Date().toISOString().slice(0, 10) +
-        ".json";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-
-    getElement("backup-status").textContent =
-        "Backup downloaded successfully!";
-
-    showToast("Your backup is ready! 💾");
-});
-
-
-// ==========================================
-// 16. LOCAL BACKUP - RESTORE
-// ==========================================
-
-getElement("import-backup")?.addEventListener("change", event => {
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        try {
-            const backup = JSON.parse(reader.result);
-
-            if (
-                !backup ||
-                !Array.isArray(backup.tasks) ||
-                typeof backup.profile !== "object"
-            ) {
-                throw new Error("Invalid backup format.");
-            }
-
-            const confirmed = confirm(
-                "Restore this backup? Current TaskBloom data will be replaced."
-            );
-
-            if (!confirmed) {
-                event.target.value = "";
-                return;
-            }
-
-            appData = {
-                tasks: backup.tasks,
-                profile: {
-                    name: backup.profile?.name || "",
-                    email: backup.profile?.email || "",
-                    bio: backup.profile?.bio || "",
-                    photo: backup.profile?.photo || ""
-                },
-                theme: backup.theme === "light" ? "light" : "dark"
-            };
-
-            if (saveData()) {
-                applyTheme();
-                renderAll();
-
-                getElement("backup-status").textContent =
-                    "Backup restored successfully!";
-
-                showToast("Your data has been restored! 🌷");
-            }
-
-        } catch (error) {
-            showToast("Invalid backup file. Please select a valid JSON backup.");
-        }
-
-        event.target.value = "";
-    };
-
-    reader.readAsText(file);
-});
-
-
-// ==========================================
-// 17. CLOUD BACKUP - PLACEHOLDER
-// ==========================================
-
-// These buttons do not perform cloud operations yet.
-// Firebase Authentication and Firestore must be configured.
-
-function cloudNotConfigured() {
-    showToast(
-        "Cloud backup is not configured yet. Connect Firebase first."
-    );
-}
-
-[
-    "cloud-signup",
-    "cloud-login",
-    "cloud-backup",
-    "cloud-restore",
-    "cloud-logout"
-].forEach(id => {
-    getElement(id)?.addEventListener("click", cloudNotConfigured);
-});
-
-
-// ==========================================
-// 18. NAVIGATION SHORTCUTS
-// ==========================================
-
-document.querySelectorAll(".topbar nav a").forEach(link => {
-    link.addEventListener("click", () => {
-        document.querySelectorAll(".topbar nav a").forEach(item => {
-            item.classList.remove("active");
-        });
-
-        link.classList.add("active");
-    });
-});
-
-
-// ==========================================
-// 19. RENDER ALL DATA
-// ==========================================
-
-function renderAll() {
-    renderTasks();
-    renderCalendar();
-    renderProfile();
-    updateTimerDisplay();
+    data = {...defaults,...imported};
+    save();
+    loadProfile();
     applyTheme();
+    render();
+    $('backup-status').textContent = 'Backup restored!';
+  } catch(error) {
+    $('backup-status').textContent = 'Invalid backup file.';
+  }
+
+  e.target.value = '';
+};
+
+function render() {
+  renderStats();
+  renderTasks();
+  renderBoard();
+  renderCalendar();
+  renderHabits();
+  renderPlanner();
+  renderNotes();
+  renderGoals();
+  renderMood();
+  renderReport();
+  renderRewards();
+  renderTrash();
+  save();
 }
 
+data.tasks = data.tasks.map(task => ({
+  ...task,
+  subtasks:Array.isArray(task.subtasks)?task.subtasks:[],
+  status:task.status || (task.completed?'done':'todo'),
+  createdAt:task.createdAt || new Date().toISOString()
+}));
 
-// ==========================================
-// 20. INITIALIZE TASKBLOOM
-// ==========================================
+applyTheme();
+loadProfile();
+render();
 
-renderAll();
-
-checkReminders();
-
-console.log("TaskBloom successfully initialized! 🪷");
+document.querySelectorAll('.topbar nav a').forEach(link => {
+  link.onclick = () => {
+    document.querySelectorAll('.topbar nav a')
+      .forEach(item=>item.classList.remove('active'));
+    link.classList.add('active');
+  };
+});
