@@ -12,7 +12,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 
 const base = {
   tasks: [], habits: [], checks: {}, plans: [], notes: [],
-  goals: [], moods: {}, trash: [], xp: 0, activity: {},
+  goals: [], moods: {}, trash: [], diary: [], xp: 0, activity: {},
   theme: "default",
   profile: {name:"", email:"", bio:"", photo:""},
   notified: []
@@ -22,15 +22,18 @@ let d;
 try {
   d = {...base, ...JSON.parse(localStorage.getItem(KEY) || "{}")};
   d.profile = {...base.profile, ...(d.profile || {})};
+  if (!Array.isArray(d.diary)) d.diary = [];
 } catch {
   d = {...base};
 }
 
 let cal = new Date();
+let minutes = 25;
 let seconds = 1500;
 let tick = null;
 let audio = null;
 let osc = null;
+let editingEntry = null;
 
 const save = () => localStorage.setItem(KEY, JSON.stringify(d));
 
@@ -39,6 +42,24 @@ function toast(message) {
   $("toast").classList.add("show");
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => $("toast").classList.remove("show"), 2200);
+}
+
+/* Two-click confirmation (works everywhere, no popups) */
+function confirmClick(btn, label, action) {
+  if (btn.dataset.sure) {
+    action();
+    return;
+  }
+  const original = btn.textContent;
+  btn.dataset.sure = "1";
+  btn.textContent = "Sure? Click again";
+  btn.classList.add("sure");
+  setTimeout(() => {
+    if (!btn.isConnected) return;
+    delete btn.dataset.sure;
+    btn.textContent = original;
+    btn.classList.remove("sure");
+  }, 3000);
 }
 
 function activity() {
@@ -77,7 +98,8 @@ function stats() {
     ["🔥 3-day streak", streak() >= 3],
     ["⭐ 100 XP", d.xp >= 100],
     ["🏆 10 completed", done >= 10],
-    ["🌿 Habit hero", Object.values(d.checks).some(a => a.length >= 5)]
+    ["🌿 Habit hero", Object.values(d.checks).some(a => a.length >= 5)],
+    ["📔 Diary keeper", d.diary.length >= 3]
   ];
 
   $("badges").innerHTML = badges.map(([name, earned]) =>
@@ -111,7 +133,7 @@ function renderTasks() {
 
           <div class="meta">
             <span class="tag">${esc(t.cat)}</span>
-            <span class="tag ${t.priority}">${esc(t.priority)}</span>
+            <span class="tag ${esc(t.priority)}">${esc(t.priority)}</span>
             ${t.due ? `<span class="tag">Due ${esc(t.due)}</span>` : ""}
             ${t.subs.length ? `<span class="tag">${t.subs.filter(s => s.done).length}/${t.subs.length} steps</span>` : ""}
           </div>
@@ -134,6 +156,7 @@ function renderTasks() {
         <button class="mini" onclick="TB.edit('${t.id}')">Edit</button>
         <button class="mini" onclick="TB.move('${t.id}')">Move stage</button>
         <button class="mini" onclick="TB.del('${t.id}')">Recycle</button>
+        <button class="mini danger" onclick="TB.purge('${t.id}', this)">🗑 Delete</button>
       </div>
     </article>
   `).join("");
@@ -230,6 +253,7 @@ function sub(id, subId, checked) {
 
 function edit(id) {
   const task = d.tasks.find(t => t.id === id);
+  if (!task) return;
   const value = prompt("Edit task name:", task.title);
 
   if (value?.trim()) task.title = value.trim();
@@ -238,6 +262,7 @@ function edit(id) {
   renderTasks();
 }
 
+/* Move to recycle bin (can be restored) */
 function del(id) {
   const index = d.tasks.findIndex(t => t.id === id);
 
@@ -253,8 +278,29 @@ function del(id) {
   toast("Moved to recycle bin");
 }
 
+/* Delete permanently (asks to click twice) */
+function purge(id, btn) {
+  confirmClick(btn, "Delete", () => {
+    d.tasks = d.tasks.filter(t => t.id !== id);
+    save();
+    renderAll();
+    toast("Task deleted 🗑");
+  });
+}
+
+function clearCompleted(btn) {
+  confirmClick(btn, "Delete completed", () => {
+    const count = d.tasks.filter(t => t.done).length;
+    d.tasks = d.tasks.filter(t => !t.done);
+    save();
+    renderAll();
+    toast(count + " completed task(s) deleted");
+  });
+}
+
 function move(id) {
   const task = d.tasks.find(t => t.id === id);
+  if (!task) return;
   const next = {todo:"doing", doing:"done", done:"todo"}[task.status];
 
   task.status = next;
@@ -268,6 +314,7 @@ function move(id) {
 
 function status(id, value) {
   const task = d.tasks.find(t => t.id === id);
+  if (!task) return;
   task.status = value;
 
   if (value === "done") complete(task, true);
@@ -312,7 +359,7 @@ function renderCalendar() {
 
     const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
 
-    const active = !!d.activity[key] || d.tasks.some(t => t.due === key);
+    const active = !!d.activity[key] || d.tasks.some(t => t.due === key) || d.diary.some(e => e.date === key);
 
     output += `
       <div class="day
@@ -379,9 +426,96 @@ function renderNotes() {
   $("notesList").innerHTML = d.notes.map(n => `
     <div class="item">
       <span><b>${esc(n.title)}</b><br>${esc(n.text)}</span>
-      <button class="mini" onclick="TB.rmNote('${n.id}')">Delete</button>
+      <button class="mini danger" onclick="TB.rmNote('${n.id}')">Delete</button>
     </div>
   `).join("");
+}
+
+/* ---------- DIARY ---------- */
+function resetDiaryForm() {
+  editingEntry = null;
+  $("diaryForm").reset();
+  $("diaryDate").value = today();
+  $("diarySave").textContent = "Save entry";
+  $("diaryCancel").hidden = true;
+}
+
+function renderDiary() {
+  const query = $("diarySearch").value.toLowerCase();
+
+  const entries = d.diary
+    .filter(e => (e.title + " " + e.text).toLowerCase().includes(query))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+  $("diaryList").innerHTML = entries.map(e => `
+    <article class="entry">
+      <div class="entry-head">
+        <b>${esc(e.mood)} ${esc(e.title)}</b>
+        <span class="entry-date">${esc(e.date)}</span>
+      </div>
+      <p>${esc(e.text)}</p>
+      <div class="actions">
+        <button class="mini" onclick="TB.editDiary('${e.id}')">Edit</button>
+        <button class="mini danger" onclick="TB.rmDiary('${e.id}', this)">🗑 Delete</button>
+      </div>
+    </article>
+  `).join("") || '<p class="hint">Your diary is waiting for its first page. 📔</p>';
+}
+
+function saveDiary(event) {
+  event.preventDefault();
+
+  const entry = {
+    date: $("diaryDate").value || today(),
+    mood: $("diaryMood").value,
+    title: $("diaryTitle").value.trim(),
+    text: $("diaryText").value.trim()
+  };
+
+  if (!entry.title || !entry.text) return;
+
+  if (editingEntry) {
+    const existing = d.diary.find(e => e.id === editingEntry);
+    if (existing) Object.assign(existing, entry);
+    toast("Diary entry updated");
+  } else {
+    d.diary.unshift({id: uid(), createdAt: Date.now(), ...entry});
+    d.xp += 5;
+    activity();
+    toast("Diary entry saved 📔");
+  }
+
+  save();
+  resetDiaryForm();
+  renderDiary();
+  renderCalendar();
+  stats();
+}
+
+function editDiary(id) {
+  const entry = d.diary.find(e => e.id === id);
+  if (!entry) return;
+
+  editingEntry = id;
+  $("diaryDate").value = entry.date;
+  $("diaryMood").value = entry.mood;
+  $("diaryTitle").value = entry.title;
+  $("diaryText").value = entry.text;
+  $("diarySave").textContent = "Update entry";
+  $("diaryCancel").hidden = false;
+  $("diaryForm").scrollIntoView({behavior: "smooth", block: "center"});
+}
+
+function rmDiary(id, btn) {
+  confirmClick(btn, "Delete", () => {
+    d.diary = d.diary.filter(e => e.id !== id);
+    if (editingEntry === id) resetDiaryForm();
+    save();
+    renderDiary();
+    renderCalendar();
+    stats();
+    toast("Diary entry deleted");
+  });
 }
 
 function renderGoals() {
@@ -433,6 +567,7 @@ function profile() {
 
   $("profileDisplay").textContent = p.name || "Your name";
   $("bioDisplay").textContent = p.bio || "Add a little introduction.";
+  $("welcome").textContent = p.name ? `Make today bloom, ${p.name}.` : "Make today bloom.";
 
   if (p.photo) $("avatar").src = p.photo;
 }
@@ -443,7 +578,7 @@ function renderTrash() {
       <span>${esc(t.title || "Deleted item")}</span>
       <span>
         <button class="mini" onclick="TB.restore('${t.id}')">Restore</button>
-        <button class="mini" onclick="TB.forever('${t.id}')">Delete forever</button>
+        <button class="mini danger" onclick="TB.forever('${t.id}')">Delete forever</button>
       </span>
     </div>
   `).join("") || '<p class="hint">Recycle bin is empty.</p>';
@@ -454,6 +589,7 @@ function renderAll() {
   renderHabits();
   renderPlans();
   renderNotes();
+  renderDiary();
   renderGoals();
   renderMood();
   reports();
@@ -495,7 +631,7 @@ function updateClock() {
 function resetTimer() {
   clearInterval(tick);
   tick = null;
-  seconds = 1500;
+  seconds = minutes * 60;
   $("start").textContent = "Start";
   updateClock();
 }
@@ -584,6 +720,7 @@ function importData(file) {
       d = {
         ...base,
         ...data,
+        diary: Array.isArray(data.diary) ? data.diary : [],
         profile: {...base.profile, ...(data.profile || {})}
       };
 
@@ -622,11 +759,13 @@ $("today").textContent = new Date().toLocaleDateString(undefined, {
   month: "long",
   day: "numeric"
 });
+$("diaryDate").value = today();
 
 /* TASKS */
 $("taskForm").onsubmit = addTask;
 $("search").oninput = renderTasks;
 $("filter").onchange = renderTasks;
+$("clearDone").onclick = event => clearCompleted(event.currentTarget);
 
 /* CALENDAR */
 $("prev").onclick = () => {
@@ -683,6 +822,11 @@ $("noteForm").onsubmit = event => {
   renderNotes();
 };
 
+/* DIARY */
+$("diaryForm").onsubmit = saveDiary;
+$("diaryCancel").onclick = resetDiaryForm;
+$("diarySearch").oninput = renderDiary;
+
 /* GOALS */
 $("goalForm").onsubmit = event => {
   event.preventDefault();
@@ -715,7 +859,8 @@ document.querySelectorAll("[data-min]").forEach(button => {
     clearInterval(tick);
     tick = null;
 
-    seconds = Number(button.dataset.min) * 60;
+    minutes = Number(button.dataset.min);
+    seconds = minutes * 60;
     $("start").textContent = "Start";
     updateClock();
   };
@@ -788,8 +933,11 @@ window.TB = {
   sub,
   edit,
   del,
+  purge,
   move,
   status,
+  editDiary,
+  rmDiary,
 
   check: checkHabit,
 
