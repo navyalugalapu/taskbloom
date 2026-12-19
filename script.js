@@ -118,7 +118,8 @@ function stats() {
 
   $("total").textContent = d.tasks.length;
   $("completed").textContent = done;
-  $("streak").textContent = streak() + " days";
+  const sk = streak();
+  $("streak").textContent = sk + (sk === 1 ? " day" : " days");
   $("xp").textContent = d.xp + " XP";
 
   const level = Math.floor(d.xp / 100) + 1;
