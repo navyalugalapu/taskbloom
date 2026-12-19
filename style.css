@@ -65,7 +65,7 @@ button:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .theme-wrap { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 900; white-space: nowrap; }
 .theme-wrap select { width: auto; min-width: 125px; padding: 7px 9px; font-size: 11px; border-radius: 9px; border-color: var(--accent); }
 
-.main { max-width: 1120px; margin: 0 auto; padding: 24px 28px 40px; }
+.main { width: 100%; padding: 24px 32px 40px; }
 .view { display: none; }
 .view.active { display: block; }
 .view > * + *, #diaryWrap > * + * { margin-top: 24px; }
@@ -77,9 +77,9 @@ h3 { font: 700 13px 'Poppins', sans-serif; margin-bottom: 8px; }
 /* ---------- DASHBOARD GRID ---------- */
 .dash-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .dash-head h2 { font: 700 19px 'Poppins', sans-serif; }
-.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.dash { display: flex; flex-direction: column; gap: 24px; }
 .dash .full { grid-column: 1 / -1; }
-.dash > section { margin: 0; min-width: 0; }
+.dash > section { margin: 0; min-width: 0; width: 100%; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chip {
@@ -371,11 +371,29 @@ body.theme-mint {
   --accent2: #c6c1ff; --border: #9de2c230; --input: #22312d;
 }
 
-/* ---------- RESPONSIVE ---------- */
-@media (max-width: 900px) {
-  .dash { grid-template-columns: 1fr; }
+/* ---------- FULL-SCREEN SECTIONS: every feature fills the screen, stacked vertically ---------- */
+.view > section:not(.hero):not(.stats),
+.dash > section:not(.motivation):not([data-w="quick"]),
+#diaryWrap > section {
+  width: 100%;
+  min-height: calc(100vh - 130px);
+  display: flex;
+  flex-direction: column;
 }
+.view > section > .panel,
+.dash > section > .panel,
+#diaryWrap > section > .panel,
+.view > section > .kanban { flex: 1; }
+.kanban article { min-height: 320px; }
+.day { min-height: 64px; }
+.screen-center, #pomodoro .panel { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#clock { font-size: 88px; }
+.panel:has(> .bars) { display: flex; }
+.bars { flex: 1; min-height: 280px; height: auto; width: 100%; }
+.dash > section.panel, .dash > section[data-w="quick"] { width: 100%; }
+.hero, .stats, .dash-head, #custom { width: 100%; }
 
+/* ---------- RESPONSIVE ---------- */
 @media (max-width: 800px) {
   .side {
     position: sticky; top: 0; bottom: auto; left: auto; width: 100%;
@@ -388,6 +406,7 @@ body.theme-mint {
   .shell { margin-left: 0; }
   .bar { position: static; padding: 10px 14px; }
   .main { padding: 16px 14px 30px; }
+  .view > section:not(.hero):not(.stats), .dash > section:not(.motivation):not([data-w="quick"]), #diaryWrap > section { min-height: calc(100vh - 150px); }
 }
 
 @media (max-width: 700px) {
@@ -401,6 +420,8 @@ body.theme-mint {
 }
 
 @media (max-width: 460px) {
+  .view > section:not(.hero):not(.stats), .dash > section:not(.motivation):not([data-w="quick"]), #diaryWrap > section { min-height: calc(100vh - 170px); }
+  #clock { font-size: 64px; }
   .hero { padding: 17px; }
   .hero h1 { font-size: 24px; }
   .hero-art { display: none; }
