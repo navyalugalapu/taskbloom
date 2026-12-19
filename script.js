@@ -3,7 +3,8 @@
 
 const $ = id => document.getElementById(id);
 const KEY = "taskbloom_complete_v5";
-const today = () => new Date().toISOString().slice(0, 10);
+const fmt = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+const today = () => fmt(new Date()); // local date, not UTC
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -12,7 +13,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 
 const base = {
   tasks: [], habits: [], checks: {}, plans: [], notes: [],
-  goals: [], moods: {}, trash: [], diary: [], xp: 0, activity: {},
+  goals: [], moods: {}, trash: [], diary: [], sessions: [], awarded: {}, pin: "",
+  layout: {hidden: [], order: [], fav: []}, xp: 0, activity: {},
   theme: "default",
   profile: {name:"", email:"", bio:"", photo:""},
   notified: []
@@ -25,6 +27,23 @@ try {
   if (!Array.isArray(d.diary)) d.diary = [];
 } catch {
   d = {...base};
+}
+
+function normalize() {
+  d.diary = Array.isArray(d.diary) ? d.diary : [];
+  d.sessions = Array.isArray(d.sessions) ? d.sessions : [];
+  d.awarded = d.awarded || {};
+  d.pin = d.pin || "";
+  d.layout = {hidden: [], order: [], fav: [], ...(d.layout || {})};
+}
+normalize();
+
+/* XP can only be earned once per action, so toggling can't farm points */
+function award(key, points) {
+  if (d.awarded[key]) return false;
+  d.awarded[key] = 1;
+  d.xp += points;
+  return true;
 }
 
 let cal = new Date();
@@ -72,7 +91,7 @@ function streak() {
 
   if (!d.activity[today()]) date.setDate(date.getDate() - 1);
 
-  while (d.activity[date.toISOString().slice(0, 10)]) {
+  while (d.activity[fmt(date)]) {
     count++;
     date.setDate(date.getDate() - 1);
   }
@@ -80,6 +99,8 @@ function streak() {
 }
 
 function stats() {
+  renderChallenges();
+  renderAnalytics();
   const done = d.tasks.filter(t => t.done).length;
 
   $("total").textContent = d.tasks.length;
@@ -155,8 +176,8 @@ function renderTasks() {
       <div class="actions">
         <button class="mini" onclick="TB.edit('${t.id}')">Edit</button>
         <button class="mini" onclick="TB.move('${t.id}')">Move stage</button>
-        <button class="mini" onclick="TB.del('${t.id}')">Recycle</button>
-        <button class="mini danger" onclick="TB.purge('${t.id}', this)">🗑 Delete</button>
+        <button class="mini" title="Move to the recycle bin (can be restored)" onclick="TB.del('${t.id}')">♻ Move to bin</button>
+        <button class="mini danger" title="Delete permanently - cannot be undone" onclick="TB.purge('${t.id}', this)">🗑 Delete forever</button>
       </div>
     </article>
   `).join("");
@@ -178,7 +199,7 @@ function complete(task, checked) {
     if (!task.completedAt) {
       task.completedAt = today();
       activity();
-      d.xp += 10;
+      award("t" + task.id, 10);
     }
   } else {
     task.completedAt = null;
@@ -240,7 +261,7 @@ function sub(id, subId, checked) {
     task.status = "done";
     task.completedAt = today();
     activity();
-    d.xp += 10;
+    award("t" + task.id, 10);
   } else if (!task.subs.every(s => s.done) && task.done) {
     task.done = false;
     task.completedAt = null;
@@ -395,7 +416,7 @@ function checkHabit(id, checked) {
 
   if (checked && !exists) {
     list.push(id);
-    d.xp += 5;
+    award("h" + id + today(), 5);
     activity();
   }
 
@@ -441,10 +462,11 @@ function resetDiaryForm() {
 }
 
 function renderDiary() {
+  renderDiaryCal();
   const query = $("diarySearch").value.toLowerCase();
 
   const entries = d.diary
-    .filter(e => (e.title + " " + e.text).toLowerCase().includes(query))
+    .filter(e => (e.title + " " + e.text).toLowerCase().includes(query) && (!diaryDay || e.date === diaryDay))
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 
   $("diaryList").innerHTML = entries.map(e => `
@@ -480,7 +502,7 @@ function saveDiary(event) {
     toast("Diary entry updated");
   } else {
     d.diary.unshift({id: uid(), createdAt: Date.now(), ...entry});
-    d.xp += 5;
+    award("d" + today(), 5);
     activity();
     toast("Diary entry saved 📔");
   }
@@ -547,7 +569,7 @@ function reports() {
   const since = new Date();
   since.setDate(since.getDate() - 6);
 
-  const key = since.toISOString().slice(0, 10);
+  const key = fmt(since);
   const recent = d.tasks.filter(t => t.createdAt >= key);
   const completed = recent.filter(t => t.completedAt && t.completedAt >= key).length;
 
@@ -597,6 +619,9 @@ function renderAll() {
   profile();
   applyTheme(d.theme);
   stats();
+  renderSessions();
+  renderWidgets();
+  renderLock();
 }
 
 function applyTheme(value) {
@@ -653,40 +678,55 @@ function startTimer() {
     if (seconds <= 0) {
       clearInterval(tick);
       tick = null;
-      d.xp += 10;
-      save();
-      stats();
-
       $("start").textContent = "Start";
       $("timerStatus").textContent = "Session complete! Take a little break 🌸";
-      toast("+10 XP focus session");
+      finishSession();
     }
   }, 1000);
 }
 
+let src = null;
+let soundMode = 0;
+const SOUNDS = ["Off", "Soft hum", "Rain"];
+
+function stopSound() {
+  try { if (osc) osc.stop(); if (src) src.stop(); if (audio) audio.close(); } catch {}
+  osc = src = audio = null;
+}
+
 function sound() {
   try {
-    if (osc) {
-      osc.stop();
-      osc = null;
-      audio.close();
-      audio = null;
-      $("sound").textContent = "♫ Focus sound: Off";
-      return;
+    stopSound();
+    soundMode = (soundMode + 1) % SOUNDS.length;
+
+    if (soundMode) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      const gain = audio.createGain();
+      gain.connect(audio.destination);
+
+      if (soundMode === 1) {
+        osc = audio.createOscillator();
+        osc.frequency.value = 110;
+        gain.gain.value = 0.018;
+        osc.connect(gain);
+        osc.start();
+      } else {
+        const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        src = audio.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const filter = audio.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1400;
+        gain.gain.value = 0.05;
+        src.connect(filter);
+        filter.connect(gain);
+        src.start();
+      }
     }
-
-    audio = new (window.AudioContext || window.webkitAudioContext)();
-    osc = audio.createOscillator();
-
-    const gain = audio.createGain();
-    osc.frequency.value = 110;
-    gain.gain.value = 0.018;
-
-    osc.connect(gain);
-    gain.connect(audio.destination);
-    osc.start();
-
-    $("sound").textContent = "♫ Focus sound: On";
+    $("sound").textContent = "♫ Focus sound: " + SOUNDS[soundMode];
   } catch {
     toast("Audio unavailable");
   }
@@ -724,6 +764,7 @@ function importData(file) {
         profile: {...base.profile, ...(data.profile || {})}
       };
 
+      normalize();
       save();
       renderAll();
       toast("Backup restored");
@@ -736,8 +777,6 @@ function importData(file) {
 }
 
 function reminders() {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-
   d.tasks.forEach(task => {
     if (
       task.reminder &&
@@ -745,7 +784,10 @@ function reminders() {
       !d.notified.includes(task.id) &&
       new Date(task.reminder) <= new Date()
     ) {
-      new Notification("TaskBloom reminder", {body: task.title});
+      toast("⏰ Reminder: " + task.title);
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("TaskBloom reminder", {body: task.title});
+      }
       d.notified.push(task.id);
       save();
     }
@@ -915,9 +957,20 @@ $("photo").onchange = event => {
   const reader = new FileReader();
 
   reader.onload = () => {
-    d.profile.photo = reader.result;
-    save();
-    profile();
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const s = Math.min(1, 256 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      d.profile.photo = c.toDataURL("image/jpeg", 0.8); // compressed
+      save();
+      profile();
+      toast("Photo saved");
+    };
+    img.onerror = () => toast("Could not read that image");
+    img.src = reader.result;
   };
 
   reader.readAsDataURL(file);
@@ -964,7 +1017,7 @@ window.TB = {
     if (!goal) return;
 
     if (checked && !goal.done) {
-      d.xp += 15;
+      award("g" + id, 15);
       activity();
     }
 
@@ -1000,8 +1053,313 @@ window.TB = {
   }
 };
 
+/* ===================== NEW FEATURES ===================== */
+
+/* ---------- VIEWS (sidebar navigation) ---------- */
+const VIEWS = [
+  ["home", "🏠", "Dashboard"], ["tasks", "✅", "Tasks & Board"],
+  ["planner", "🗓️", "Planner & Habits"], ["focus", "🍅", "Focus"],
+  ["diary", "📔", "Diary"], ["notes", "📝", "Notes & Goals"],
+  ["analytics", "📊", "Analytics"], ["settings", "⚙️", "Profile & Backup"]
+];
+
+function showView() {
+  let v = (location.hash || "").replace("#v-", "");
+  if (!VIEWS.some(x => x[0] === v)) v = "home";
+
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
+  document.querySelectorAll(".side nav a").forEach(a => a.classList.toggle("active", a.dataset.view === v));
+  $("barTitle").textContent = VIEWS.find(x => x[0] === v)[2];
+
+  if (v !== "diary" && d.pin) { unlocked = false; renderLock(); } // re-lock when leaving the diary
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", showView);
+
+/* ---------- ANALYTICS ---------- */
+const countDone = key => d.tasks.filter(t => t.completedAt === key).length;
+
+function bars(el, items) {
+  const max = Math.max(1, ...items.map(i => i.v));
+  el.innerHTML = items.map(i => `
+    <div class="col"><b>${i.v}</b>
+      <div class="fill"><i style="height:${Math.round(i.v / max * 100)}%"></i></div>
+      <span>${esc(i.l)}</span></div>`).join("");
+}
+
+function renderAnalytics() {
+  const days = [...Array(7)].map((_, i) => {
+    const x = new Date();
+    x.setDate(x.getDate() - (6 - i));
+    return {l: x.toLocaleDateString(undefined, {weekday: "short"}), v: countDone(fmt(x))};
+  });
+  bars($("miniChart"), days);
+  bars($("dailyChart"), days);
+
+  const months = [...Array(6)].map((_, i) => {
+    const x = new Date();
+    x.setDate(1);
+    x.setMonth(x.getMonth() - (5 - i));
+    const p = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0");
+    return {l: x.toLocaleDateString(undefined, {month: "short"}), v: d.tasks.filter(t => (t.completedAt || "").startsWith(p)).length};
+  });
+  bars($("monthlyChart"), months);
+
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const tally = Array(7).fill(0);
+  d.tasks.filter(t => t.completedAt).forEach(t => tally[new Date(t.completedAt + "T00:00:00").getDay()]++);
+  const best = Math.max(...tally);
+  const done = d.tasks.filter(t => t.done).length;
+  const weekFocus = d.sessions.filter(s => s.min === 25 && s.date >= fmt(new Date(Date.now() - 6 * 864e5))).reduce((a, s) => a + s.min, 0);
+
+  $("anaCards").innerHTML = `
+    <div>Completion rate <b>${d.tasks.length ? Math.round(done / d.tasks.length * 100) : 0}%</b></div>
+    <div>Most productive day <b>${best ? names[tally.indexOf(best)] : "-"}</b></div>
+    <div>Tasks completed <b>${done}</b></div>
+    <div>Focus this week <b>${weekFocus} min</b></div>`;
+}
+
+/* ---------- CHALLENGES ---------- */
+const weekStart = () => { const x = new Date(); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return fmt(x); };
+const focusCount = test => d.sessions.filter(s => s.min === 25 && test(s.date)).length;
+
+function challengeList() {
+  const t = today(), w = weekStart();
+  return {
+    daily: [
+      {k: "c-t3" + t, t: "Complete 3 tasks", g: 3, v: countDone(t), xp: 10},
+      {k: "c-h2" + t, t: "Check 2 habits", g: 2, v: (d.checks[t] || []).length, xp: 10},
+      {k: "c-d1" + t, t: "Write a diary entry", g: 1, v: d.diary.filter(e => e.date === t).length, xp: 10},
+      {k: "c-f1" + t, t: "Finish a focus session", g: 1, v: focusCount(x => x === t), xp: 15}
+    ],
+    weekly: [
+      {k: "c-wt" + w, t: "Complete 10 tasks this week", g: 10, v: d.tasks.filter(x => x.completedAt && x.completedAt >= w).length, xp: 40},
+      {k: "c-wf" + w, t: "Finish 5 focus sessions", g: 5, v: focusCount(x => x >= w), xp: 40},
+      {k: "c-wd" + w, t: "Write 3 diary entries", g: 3, v: d.diary.filter(e => e.date >= w).length, xp: 30}
+    ]
+  };
+}
+
+function challengeRow(c) {
+  const claimed = !!d.awarded[c.k], ready = c.v >= c.g && !claimed;
+  return `<div class="item ch"><div>${esc(c.t)} <small>${Math.min(c.v, c.g)}/${c.g}</small>
+    <div class="progress"><span style="width:${Math.min(100, c.v / c.g * 100)}%"></span></div></div>
+    <button class="mini" ${ready ? "" : "disabled"} onclick="TB.claim('${c.k}', ${c.xp})">${claimed ? "✓ Claimed" : ready ? "Claim +" + c.xp + " XP" : "+" + c.xp + " XP"}</button></div>`;
+}
+
+function renderChallenges() {
+  const c = challengeList();
+  $("dailyCh").innerHTML = c.daily.map(challengeRow).join("");
+  $("weeklyCh").innerHTML = c.weekly.map(challengeRow).join("");
+}
+
+/* ---------- FOCUS HISTORY / FULL SCREEN ---------- */
+function finishSession() {
+  const label = document.querySelector("[data-min].active").textContent;
+  d.sessions.unshift({date: today(), min: minutes, label, at: Date.now()});
+  d.sessions = d.sessions.slice(0, 200);
+
+  if (minutes === 25) { d.xp += 10; activity(); }
+
+  save();
+  stats();
+  renderSessions();
+  toast(minutes === 25 ? "+10 XP focus session" : "Break complete 🌸");
+}
+
+function renderSessions() {
+  const t = today();
+  const focus = d.sessions.filter(s => s.min === 25);
+  $("sessionStats").textContent =
+    `Today: ${focus.filter(s => s.date === t).reduce((a, s) => a + s.min, 0)} min focused · All time: ${focus.length} sessions, ${focus.reduce((a, s) => a + s.min, 0)} min`;
+  $("sessionList").innerHTML = d.sessions.slice(0, 8).map(s =>
+    `<div class="item"><span><b>${esc(s.label)}</b> · ${s.min} min</span><span>${esc(s.date)}</span></div>`
+  ).join("") || '<p class="hint">Finish a Pomodoro and it will appear here.</p>';
+}
+
+$("fs").onclick = () => {
+  if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  const el = $("pomodoro");
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => toast("Full screen is blocked here"));
+  else toast("Full screen not supported");
+};
+
+$("zen").onclick = () => {
+  document.body.classList.toggle("zen");
+  $("zen").textContent = document.body.classList.contains("zen") ? "↩ Exit distraction-free" : "🧘 Distraction-free";
+};
+
+/* ---------- DIARY CALENDAR ---------- */
+let dcal = new Date();
+let diaryDay = "";
+
+function renderDiaryCal() {
+  const y = dcal.getFullYear(), m = dcal.getMonth();
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  $("dmonth").textContent = dcal.toLocaleDateString(undefined, {month: "long", year: "numeric"});
+
+  let out = "";
+  for (let i = 0; i < 42; i++) {
+    const dt = new Date(start);
+    dt.setDate(start.getDate() + i);
+    const k = fmt(dt);
+    const es = d.diary.filter(e => e.date === k);
+    out += `<button type="button" data-date="${k}" class="day dd ${dt.getMonth() !== m ? "out" : ""} ${k === today() ? "today" : ""} ${es.length ? "active" : ""} ${k === diaryDay ? "picked" : ""}">${dt.getDate()}${es.length ? `<i>${esc(es[0].mood)}</i>` : ""}</button>`;
+  }
+  $("dcalGrid").innerHTML = out;
+
+  const prefix = `${y}-${String(m + 1).padStart(2, "0")}`;
+  const mem = d.diary.filter(e => e.date.startsWith(prefix));
+  const tally = {};
+  mem.forEach(e => tally[e.mood] = (tally[e.mood] || 0) + 1);
+  $("memories").textContent = mem.length
+    ? `${mem.length} ${mem.length === 1 ? "memory" : "memories"} this month · ` + Object.entries(tally).map(([k, v]) => k + " " + v).join("  ")
+    : "No memories saved this month yet.";
+
+  $("moodHistory").innerHTML = d.diary.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 14).reverse()
+    .map(e => `<span title="${esc(e.date)}">${esc(e.mood)}</span>`).join("") || '<span class="hint">Your mood history will appear here.</span>';
+
+  $("dayInfo").textContent = diaryDay ? `Showing entries for ${diaryDay}.` : "Tap a date to see (or write) that day's entry.";
+  $("dayClear").hidden = !diaryDay;
+}
+
+$("dcalGrid").onclick = event => {
+  const b = event.target.closest("[data-date]");
+  if (!b) return;
+  diaryDay = b.dataset.date;
+  $("diaryDate").value = diaryDay;
+  renderDiary();
+};
+$("dayClear").onclick = () => { diaryDay = ""; renderDiary(); };
+$("dprev").onclick = () => { dcal.setMonth(dcal.getMonth() - 1); renderDiaryCal(); };
+$("dnext").onclick = () => { dcal.setMonth(dcal.getMonth() + 1); renderDiaryCal(); };
+
+/* ---------- DIARY PIN LOCK ---------- */
+let unlocked = false;
+
+async function hashPin(pin) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("taskbloom:" + pin));
+    return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, "0")).join("");
+  } catch {
+    let h = 5381;
+    for (const c of "taskbloom:" + pin) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+    return "x" + h;
+  }
+}
+
+function renderLock() {
+  const locked = !!d.pin && !unlocked;
+  $("lock").hidden = !locked;
+  $("diaryWrap").hidden = locked;
+}
+
+$("unlockForm").onsubmit = async event => {
+  event.preventDefault();
+  if (await hashPin($("pinInput").value) === d.pin) {
+    unlocked = true;
+    $("pinInput").value = "";
+    $("lockMsg").textContent = "";
+    renderLock();
+  } else {
+    $("lockMsg").textContent = "Wrong PIN, try again.";
+  }
+};
+
+$("pinForm").onsubmit = async event => {
+  event.preventDefault();
+  const pin = $("pinNew").value.trim();
+  if (pin.length < 4) { toast("PIN needs at least 4 characters"); return; }
+  d.pin = await hashPin(pin);
+  unlocked = true;
+  save();
+  $("pinNew").value = "";
+  toast("PIN saved 🔒");
+};
+
+$("pinOff").onclick = () => { d.pin = ""; save(); renderLock(); toast("PIN removed"); };
+$("lockNow").onclick = () => {
+  if (!d.pin) { toast("Set a PIN first"); return; }
+  unlocked = false;
+  renderLock();
+};
+
+/* ---------- CUSTOMIZABLE DASHBOARD ---------- */
+const WN = {
+  quote: "Daily reminder", quick: "Quick access", challenges: "Challenges",
+  rewards: "XP & rewards", weekchart: "Weekly chart", insights: "Weekly report",
+  mood: "Mood tracker", assistant: "Study assistant"
+};
+
+function widgetOrder() {
+  const ids = [...$("widgets").querySelectorAll(":scope > [data-w]")].map(e => e.dataset.w);
+  const saved = d.layout.order;
+  return [...saved.filter(i => ids.includes(i)), ...ids.filter(i => !saved.includes(i))];
+}
+
+function renderWidgets() {
+  const order = widgetOrder();
+  order.forEach(id => {
+    const el = $("widgets").querySelector(`:scope > [data-w="${id}"]`);
+    $("widgets").appendChild(el);
+    el.hidden = d.layout.hidden.includes(id);
+  });
+
+  $("customList").innerHTML = order.map(id => `
+    <div class="item">
+      <label><input type="checkbox" ${d.layout.hidden.includes(id) ? "" : "checked"}
+        onchange="TB.wShow('${id}', this.checked)"> ${esc(WN[id] || id)}</label>
+      <span><button class="mini" onclick="TB.wMove('${id}', -1)">↑</button>
+      <button class="mini" onclick="TB.wMove('${id}', 1)">↓</button></span>
+    </div>`).join("");
+
+  const favs = VIEWS.filter(v => v[0] !== "home");
+  $("favList").innerHTML = favs.map(v =>
+    `<button class="chip" onclick="TB.fav('${v[0]}')">${d.layout.fav.includes(v[0]) ? "★" : "☆"} ${v[2]}</button>`
+  ).join("");
+
+  $("quickLinks").innerHTML = favs.filter(v => d.layout.fav.includes(v[0]))
+    .map(v => `<a class="chip" href="#v-${v[0]}">${v[1]} ${v[2]}</a>`).join("")
+    || '<span class="hint">Star your favourite sections with ⚙ Customize.</span>';
+}
+
+$("customBtn").onclick = () => { $("custom").hidden = !$("custom").hidden; };
+
+Object.assign(window.TB, {
+  claim: (key, points) => {
+    const c = [...challengeList().daily, ...challengeList().weekly].find(x => x.k === key);
+    if (c && c.v >= c.g && award(key, points)) {
+      save();
+      stats();
+      toast("+" + points + " XP claimed 🏆");
+    }
+  },
+  wShow: (id, on) => {
+    d.layout.hidden = d.layout.hidden.filter(x => x !== id);
+    if (!on) d.layout.hidden.push(id);
+    save();
+    renderWidgets();
+  },
+  wMove: (id, dir) => {
+    const order = widgetOrder();
+    const i = order.indexOf(id), j = i + dir;
+    if (j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    d.layout.order = order;
+    save();
+    renderWidgets();
+  },
+  fav: id => {
+    const f = d.layout.fav;
+    d.layout.fav = f.includes(id) ? f.filter(x => x !== id) : [...f, id];
+    save();
+    renderWidgets();
+  }
+});
+
 /* START APP */
 renderAll();
+showView();
 
 if ("Notification" in window && Notification.permission === "default") {
   Notification.requestPermission();
