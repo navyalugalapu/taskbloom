@@ -1,205 +1,501 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TaskBloom | My Productivity Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
 
 <aside class="side">
-  <a class="brand" href="#home">🌸 TaskBloom ♡</a>
+  <a class="brand" href="#v-home">🌸 TaskBloom <span>♡</span></a>
   <nav>
-    <a href="#home">🏠 Dashboard</a>
-    <a href="#tasks">☑️ Tasks</a>
-    <a href="#board">🗂️ Board</a>
-    <a href="#calendar">🗓️ Calendar</a>
-    <a href="#focus">🍅 Focus</a>
-    <a href="#habits">🌿 Habits</a>
-    <a href="#notes">📝 Notes</a>
-    <a href="#diary">📔 Diary</a>
-    <a href="#goals">🎯 Goals</a>
-    <a href="#insights">📊 Insights</a>
-    <a href="#profile">🌼 Profile</a>
+    <a href="#v-home" data-view="home"><em>🏠</em><span>Dashboard</span></a>
+    <a href="#v-tasks" data-view="tasks"><em>✅</em><span>Tasks</span></a>
+    <a href="#v-board" data-view="board"><em>🗂️</em><span>Board</span></a>
+    <a href="#v-calendar" data-view="calendar"><em>📅</em><span>Calendar</span></a>
+    <a href="#v-focus" data-view="focus"><em>🍅</em><span>Focus</span></a>
+    <a href="#v-habits" data-view="habits"><em>🌿</em><span>Habits</span></a>
+    <a href="#v-notes" data-view="notes"><em>📝</em><span>Notes</span></a>
+    <a href="#v-diary" data-view="diary"><em>📔</em><span>Diary</span></a>
+    <a href="#v-goals" data-view="goals"><em>🎯</em><span>Goals</span></a>
+    <a href="#v-insights" data-view="insights"><em>📊</em><span>Insights</span></a>
+    <a href="#v-profile" data-view="profile"><em>🪞</em><span>Profile</span></a>
   </nav>
-  <div class="side-flower">🪷</div>
+  <div class="lotus">🪷</div>
 </aside>
 
 <div class="shell">
-<header class="bar">
-  <span>My Productivity Space</span>
-  <input id="search" placeholder="Search tasks...">
-  <button id="themeBtn">🌙</button>
-  <div class="avatar">🌸</div>
+<header class="top">
+  <div class="searchbox">
+    <span>🔍</span>
+    <input id="gsearch" placeholder="Search tasks, notes, diary..." autocomplete="off">
+    <div id="gresults" class="gresults" hidden></div>
+  </div>
+  <div class="themewrap"><button id="themeBtn" class="iconbtn" aria-label="Choose theme" title="Themes">🎨</button><div id="themeMenu" class="thememenu" hidden></div></div>
+  <button id="bell" class="iconbtn" aria-label="Reminders">🔔<i id="bellDot" class="dotred" hidden></i></button>
+  <button id="themeToggle" class="toggle" aria-label="Switch light and dark mode"><span>☀️</span><span>🌙</span><i></i></button>
+  <a href="#v-profile" class="who" aria-label="Profile"><img id="topAvatar" class="topav" alt="Profile" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' rx='40' fill='%23473550'/%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' font-size='38'%3E🌸%3C/text%3E%3C/svg%3E"><span id="topName">Navvulhuu</span></a>
 </header>
 
-<main class="main" id="home">
+<main class="main">
 
-<section class="welcome">
-  <div>
-    <h1>Good Afternoon,<br><strong>Navvulhuu 🌸</strong></h1>
-    <p>Make today productive and let your goals bloom! 💗</p>
+<!-- ================= DASHBOARD ================= -->
+<div class="view" id="view-home">
+
+  <section class="hero2">
+    <div class="greet">
+      <h1><span id="greet">Good Morning,</span><br><b id="greetName">Navvulhuu</b> 🌸</h1>
+      <p>Make today productive and let your goals bloom! 💗</p>
+    </div>
+    <svg class="cat" viewBox="0 0 250 140" aria-hidden="true">
+      <rect x="8" y="104" width="170" height="26" rx="8" fill="#e7699d"/>
+      <rect x="22" y="82" width="150" height="24" rx="8" fill="#8f6fd1"/>
+      <rect x="36" y="62" width="130" height="22" rx="8" fill="#f2a0c6"/>
+      <ellipse cx="108" cy="54" rx="64" ry="26" fill="#fff1f4"/>
+      <circle cx="150" cy="42" r="26" fill="#fff8fa"/>
+      <path d="M130 24 l5 -20 l15 13z M160 16 l17 -12 l3 22z" fill="#fff1f4"/>
+      <path d="M139 38 q5 5 10 0 M158 38 q5 5 10 0" stroke="#7a4a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="48" r="4.5" fill="#ffb4cc"/><circle cx="168" cy="48" r="4.5" fill="#ffb4cc"/>
+      <rect x="190" y="72" width="38" height="40" rx="11" fill="#e98fb4"/>
+      <path d="M228 82 q17 4 0 22" stroke="#e98fb4" stroke-width="6" fill="none"/>
+      <text x="198" y="99" font-size="20">💗</text>
+      <text x="168" y="14" font-size="20" fill="#ff8fc2">♡</text>
+      <text x="10" y="40" font-size="18">✦</text><text x="34" y="22" font-size="12">✦</text>
+    </svg>
+    <svg class="branch" viewBox="0 0 300 140" aria-hidden="true">
+      <path d="M300 14 C 230 34 170 22 100 64" stroke="#6d3f55" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <text x="236" y="40" font-size="34">🌸</text><text x="188" y="56" font-size="40">🌸</text>
+      <text x="262" y="78" font-size="30">🌸</text><text x="130" y="82" font-size="30">🌸</text>
+      <text x="96" y="52" font-size="22">🌸</text>
+    </svg>
+  </section>
+
+  <section class="stats4">
+    <article><span>☑️</span><div><b id="total">0</b><p>Total Tasks</p></div></article>
+    <article><span>🌸</span><div><b id="completed">0</b><p>Completed</p></div></article>
+    <article><span>🔥</span><div><b id="streak">0 days</b><p>Streak</p></div></article>
+    <article><span>⭐</span><div><b id="xp">0 XP</b><p>Rewards</p></div></article>
+  </section>
+
+  <div class="dgrid">
+    <div class="dcol">
+      <section class="card diarycard" data-w="diary">
+        <div class="notebook"><span>🌸</span></div>
+        <div class="dtext"><h3>My Diary ✍️</h3><p id="diaryCount">Write, reflect and track your thoughts...</p></div>
+        <a class="go" href="#v-diary" aria-label="Open diary">→</a>
+      </section>
+      <section class="card" data-w="focus">
+        <h3>Today's Focus 🎯</h3>
+        <div class="ringrow"><div id="ring" class="ring"><div><b id="ringPct">0%</b></div></div><p id="ringText">No tasks for today</p></div>
+      </section>
+      <section class="card" data-w="habits">
+        <h3>Habit Success Rate</h3>
+        <div id="habitBars" class="hbars"></div>
+      </section>
+    </div>
+
+    <div class="dcol">
+      <section class="card tasks" data-w="tasks">
+        <div class="chead"><h3>My Tasks ✨</h3><a class="plus" href="#v-tasks" aria-label="Add task">＋</a></div>
+        <div id="dashChips" class="pills"></div>
+        <div id="dashTasks"></div>
+      </section>
+    </div>
+
+    <div class="dcol">
+      <section class="card" data-w="calendar">
+        <div class="chead"><h3>📅 Calendar</h3><a class="plus" href="#v-calendar" aria-label="Open calendar">＋</a></div>
+        <div class="minihead"><button id="miniPrev" class="mini">‹</button><b id="miniMonth"></b><button id="miniNext" class="mini">›</button></div>
+        <div class="minidays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="miniGrid" class="minigrid"></div>
+      </section>
+      <section class="card" data-w="pomo">
+        <h3>🍅 Pomodoro Focus</h3>
+        <div class="minipomo"><div id="miniClock" class="miniclock">25:00</div><button id="miniStart" class="round">▶</button><button id="miniReset" class="roundsoft" aria-label="Reset">↻</button><a class="roundsoft" href="#v-focus" aria-label="Focus settings">⚙</a></div>
+      </section>
+      <section class="card quote" data-w="quote">
+        <h3>Daily Motivation 💗</h3>
+        <p id="quote">“Small consistent efforts create big results.”</p>
+        <button id="newQuote" class="soft">↻ New quote</button>
+      </section>
+    </div>
   </div>
-  <div class="welcome-art">🐱 📚 ☕</div>
-</section>
 
-<section class="stats">
-  <article><span>☑️</span><div><b id="total">0</b><p>Total Tasks</p></div></article>
-  <article><span>🌸</span><div><b id="completed">0</b><p>Completed</p></div></article>
-  <article><span>🔥</span><div><b id="streak">0 days</b><p>Streak</p></div></article>
-  <article><span>⭐</span><div><b id="xp">0 XP</b><p>Rewards</p></div></article>
-</section>
-
-<section class="dashboard-grid">
-
-<div class="left-column">
-  <article class="card diary-card" id="diary">
-    <div class="diary-pic">📔🌸</div>
-    <div>
-      <h3>My Diary ✍️</h3>
-      <p>Write, reflect and track your thoughts...</p>
-      <a href="#diarySection">→ Open Diary</a>
-    </div>
-  </article>
-
-  <article class="card">
-    <h3>Today's Focus 🎯</h3>
-    <div class="focus-flex">
-      <div class="donut"><b id="focusPercent">0%</b></div>
-      <p id="focusSummary">0 tasks completed</p>
-    </div>
-  </article>
-
-  <article class="card">
-    <h3>Habit Success Rate 🌿</h3>
-    <div id="habitBars" class="habit-bars"></div>
-  </article>
+  <div class="cozy">☀️ <b>Stay Cozy</b> ☁️ <span>💗💜💚💛💗</span></div>
 </div>
 
-<div class="card task-card" id="tasks">
-  <div class="card-heading">
-    <h2>My Tasks ✨</h2>
-    <button class="round-plus" onclick="document.getElementById('taskName').focus()">+</button>
-  </div>
+<!-- ================= TASKS ================= -->
+<div class="view" id="view-tasks">
+  <section id="tasks">
+    <header class="section-title">
+      <div>
+        <small>YOUR TO-DO SPACE</small>
+        <h2>Task garden 🌷</h2>
+        <p>Break big goals into tiny steps.</p>
+      </div>
+    </header>
 
-  <div class="category-pills">
-    <button class="selected" data-cat="All">All</button>
-    <button data-cat="Study">Study</button>
-    <button data-cat="Work">Work</button>
-    <button data-cat="Health">Health</button>
-    <button data-cat="Personal">Personal</button>
-  </div>
+    <div class="panel">
+      <form id="taskForm" class="formgrid">
+        <label class="wide">Task name
+          <input id="taskName" required placeholder="e.g. Complete DBMS assignment">
+        </label>
 
-  <form id="taskForm">
-    <input id="taskName" placeholder="Enter a new task..." required>
-    <select id="category">
-      <option>Study</option>
-      <option>Work</option>
-      <option>Health</option>
-      <option>Personal</option>
-    </select>
-    <select id="priority">
-      <option>Medium</option>
-      <option>High</option>
-      <option>Low</option>
-    </select>
-    <input type="date" id="due">
-    <button type="submit">+ Add Task</button>
-  </form>
+        <label>Category
+          <select id="category">
+            <option>Study</option><option>Personal</option>
+            <option>Work</option><option>Health</option><option>Other</option>
+          </select>
+        </label>
 
-  <div class="day-block">
-    <div class="day-title"><b>Today's Tasks</b><span id="todayCount">0/0</span></div>
-    <div id="todayTasks"></div>
-  </div>
+        <label>Priority
+          <select id="priority">
+            <option>Medium</option><option>High</option><option>Low</option>
+          </select>
+        </label>
 
-  <div class="day-block">
-    <div class="day-title"><b>All Tasks</b><span id="allCount">0</span></div>
-    <div id="taskList"></div>
-  </div>
+        <label>Due date
+          <input id="due" type="date">
+        </label>
+
+        <label>Reminder
+          <input id="reminder" type="datetime-local">
+        </label>
+
+        <label class="wide">Subtasks <small>(one per line)</small>
+          <textarea id="subtasks" rows="2" placeholder="Read chapter&#10;Make notes&#10;Revise"></textarea>
+        </label>
+
+        <button class="primary wide">＋ Add task</button>
+      </form>
+      <p class="hint">⏰ Reminders pop up while TaskBloom is open (plus a browser notification if you allow it). <b>♻ Move to bin</b> can be restored; <b>🗑 Delete forever</b> cannot.</p>
+
+      <div class="toolbar">
+        <input id="search" placeholder="⌕ Search tasks or subtasks...">
+        <select id="filter">
+          <option value="all">All tasks</option>
+          <option value="pending">Pending</option>
+          <option value="done">Completed</option>
+        </select>
+        <button id="clearDone" class="soft" type="button">Delete completed</button>
+      </div>
+
+      <div id="taskList" class="stack"></div>
+      <p id="empty" class="empty">Your task garden is waiting for its first seed. 🌱</p>
+    </div>
+  </section>
 </div>
 
-<div class="right-column">
-  <article class="card calendar-card" id="calendar">
-    <div class="card-heading">
-      <h3>🗓️ Calendar</h3>
-      <button class="round-plus" id="nextMonth">+</button>
+<!-- ================= BOARD ================= -->
+<div class="view" id="view-board">
+  <section id="board">
+    <header class="section-title">
+      <div><small>SEE YOUR PROGRESS</small><h2>Kanban board 🗂️</h2></div>
+    </header>
+    <div class="kanban">
+      <article><h3>🌱 To do</h3><div id="todo"></div></article>
+      <article><h3>🌼 In progress</h3><div id="doing"></div></article>
+      <article><h3>🌸 Done</h3><div id="done"></div></article>
     </div>
-    <div class="cal-month">
-      <button id="prevMonth">‹</button>
-      <b id="monthName"></b>
-      <button id="forwardMonth">›</button>
-    </div>
-    <div class="calendar-grid" id="calendarGrid"></div>
-  </article>
-
-  <article class="card pom-card" id="focus">
-    <h3>🍓 Pomodoro Focus 🍅</h3>
-    <div class="pom-row">
-      <b id="clock">25:00</b>
-      <button id="startTimer">▶</button>
-      <button id="resetTimer">↻</button>
-    </div>
-  </article>
-
-  <article class="card quote-card">
-    <h3>Daily Motivation 💗</h3>
-    <p>"Small consistent efforts create big results."</p>
-    <span>🌸</span>
-  </article>
+  </section>
 </div>
 
-</section>
+<!-- ================= CALENDAR ================= -->
+<div class="view" id="view-calendar">
+  <section id="calendar">
+    <header class="section-title row">
+      <div><small>PLAN AHEAD</small><h2>Calendar 🗓️</h2><p>Activity days glow softly.</p></div>
+      <div class="cal-nav">
+        <button id="prev" class="soft">←</button>
+        <b id="month"></b>
+        <button id="next" class="soft">→</button>
+      </div>
+    </header>
+    <div class="panel">
+      <div class="weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+        <span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div id="calendarGrid" class="calendar"></div>
+    </div>
+  </section>
+  <section id="planner">
+    <header class="section-title"><div><small>MAKE ROOM FOR WHAT MATTERS</small><h2>Daily planner ⏰</h2></div></header>
+    <div class="panel">
+      <form id="planForm" class="inline">
+        <input id="planTime" type="time" required>
+        <input id="planText" required placeholder="Activity">
+        <button class="primary">Add</button>
+      </form>
+      <div id="plans" class="stack"></div>
+    </div>
+  </section>
+</div>
 
-<section class="extra-sections">
+<!-- ================= FOCUS ================= -->
+<div class="view" id="view-focus">
+  <section id="pomodoro">
+    <header class="section-title"><div><small>FOCUS TIME</small><h2>Pomodoro 🍅</h2></div></header>
+    <div class="panel center">
+      <div class="modes">
+        <button data-min="25" class="active">Focus</button>
+        <button data-min="5">Short break</button>
+        <button data-min="15">Long break</button>
+      </div>
+      <div id="clock">25:00</div>
+      <p id="timerStatus">One thing at a time. You’ve got this!</p>
+      <button id="start" class="primary">Start</button>
+      <button id="reset" class="soft">Reset</button>
+      <p class="btnrow"><button id="sound" class="soft">♫ Focus sound: Off</button><button id="fs" class="soft">⛶ Full screen</button><button id="zen" class="soft">🧘 Distraction-free</button></p>
+    </div>
+  </section>
+  <section id="sessions">
+    <header class="section-title"><div><small>YOUR FOCUS LOG</small><h2>Session history 🕒</h2></div></header>
+    <div class="panel"><p id="sessionStats" class="hint"></p><div id="sessionList" class="stack"></div></div>
+  </section>
+</div>
 
-  <article class="card" id="diarySection">
-    <h2>📔 My Diary</h2>
-    <input id="diaryTitle" placeholder="Today's title">
-    <textarea id="diaryText" placeholder="Write your thoughts here..."></textarea>
-    <button id="saveDiary">Save Diary Entry</button>
-    <div id="diaryEntries"></div>
-  </article>
+<!-- ================= HABITS ================= -->
+<div class="view" id="view-habits">
+  <section id="habits">
+    <header class="section-title"><div><small>TINY DAILY WINS</small><h2>Habit tracker 🌿</h2></div></header>
+    <div class="panel">
+      <form id="habitForm" class="inline">
+        <input id="habitName" required placeholder="Add a habit...">
+        <button class="primary">Add</button>
+      </form>
+      <div id="habitsList" class="stack"></div>
+    </div>
+  </section>
+  <section id="water">
+    <header class="section-title"><div><small>STAY HYDRATED</small><h2>Water tracker 💧</h2></div></header>
+    <div class="panel win">
+      <div class="wintitle"><span>water tracker</span><i></i></div>
+      <div id="waterDrops" class="drops"></div>
+      <p id="waterText" class="center hint"></p>
+    </div>
+  </section>
+</div>
 
-  <article class="card" id="habits">
-    <h2>🌿 Habit Tracker</h2>
-    <form id="habitForm">
-      <input id="habitName" placeholder="Add a habit..." required>
-      <button>Add Habit</button>
+<!-- ================= NOTES ================= -->
+<div class="view" id="view-notes">
+  <section id="notes">
+    <header class="section-title"><div><small>SAVE YOUR THOUGHTS</small><h2>Quick notes 📝</h2></div></header>
+    <div class="panel">
+      <form id="noteForm" class="stack form-gap">
+        <input id="noteTitle" required placeholder="Note title">
+        <textarea id="noteText" required placeholder="Write a note..."></textarea>
+        <button class="primary">Save note</button>
+      </form>
+      <div id="notesList" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= DIARY ================= -->
+<div class="view" id="view-diary">
+
+  <div id="lock" class="panel lockbox" hidden>
+    <div class="lockicon">🔒</div>
+    <h2>Your diary is locked</h2>
+    <p class="hint">Enter your PIN to open it.</p>
+    <form id="unlockForm" class="inline">
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+      <button class="primary">Unlock</button>
     </form>
-    <div id="habitsList"></div>
-  </article>
+    <p id="lockMsg" class="hint"></p>
+  </div>
 
-  <article class="card" id="notes">
-    <h2>📝 Quick Notes</h2>
-    <textarea id="quickNote" placeholder="Write a quick note..."></textarea>
-    <button id="saveNote">Save Note</button>
-    <div id="notesList"></div>
-  </article>
+  <div id="diaryWrap">
+    <details class="panel pin">
+      <summary>🔒 Diary privacy (PIN lock)</summary>
+      <p class="hint">A PIN hides your diary on screen. It is a privacy screen, not encryption: entries are still saved in this browser.</p>
+      <form id="pinForm" class="inline">
+        <input id="pinNew" type="password" inputmode="numeric" placeholder="New PIN (4+ characters)" autocomplete="new-password">
+        <button class="primary">Save PIN</button>
+        <button id="pinOff" class="soft" type="button">Remove PIN</button>
+        <button id="lockNow" class="soft" type="button">Lock now</button>
+      </form>
+    </details>
 
-  <article class="card" id="goals">
-    <h2>🎯 My Goals</h2>
-    <input id="goalInput" placeholder="Enter your goal">
-    <button id="addGoal">Add Goal</button>
-    <div id="goalList"></div>
-  </article>
+    <section id="diarycal">
+      <header class="section-title row">
+        <div><small>MEMORIES</small><h2>Diary calendar 🗓️</h2><p id="memories"></p></div>
+        <div class="cal-nav"><button id="dprev" class="soft">←</button><b id="dmonth"></b><button id="dnext" class="soft">→</button></div>
+      </header>
+      <div class="panel">
+        <div class="weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="dcalGrid" class="calendar"></div>
+        <p class="hint"><span id="dayInfo"></span> <button id="dayClear" class="mini" type="button" hidden>Show all entries</button></p>
+        <b>Mood history</b>
+        <div id="moodHistory" class="moodhist"></div>
+      </div>
+    </section>
 
-  <article class="card" id="insights">
-    <h2>📊 Productivity Insights</h2>
-    <p id="insightText">Start completing tasks to see your progress!</p>
-  </article>
+    <section id="diary">
+    <header class="section-title"><div><small>YOUR PRIVATE PAGES</small><h2>My diary 📔</h2><p>Write about your day. Saved only in this browser.</p></div></header>
+    <div class="panel">
+      <form id="diaryForm" class="stack form-gap">
+        <div class="diary-row">
+          <label>Date <input id="diaryDate" type="date" required></label>
+          <label>Feeling
+            <select id="diaryMood">
+              <option value="😊">😊 Happy</option>
+              <option value="😌">😌 Calm</option>
+              <option value="🙂">🙂 Okay</option>
+              <option value="😴">😴 Tired</option>
+              <option value="🥺">🥺 Stressed</option>
+            </select>
+          </label>
+        </div>
+        <input id="diaryTitle" required placeholder="Entry title">
+        <textarea id="diaryText" rows="5" required placeholder="Dear diary..."></textarea>
+        <div class="actions">
+          <button class="primary" id="diarySave">Save entry</button>
+          <button class="soft" id="diaryCancel" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <input id="diarySearch" class="diary-search" placeholder="⌕ Search diary...">
+      <div id="diaryList" class="stack"></div>
+    </div>
+  </section>
+  </div>
 
-  <article class="card" id="profile">
-    <h2>🌼 My Profile</h2>
-    <p>Welcome to your productivity space!</p>
-  </article>
+</div>
 
-</section>
+<!-- ================= GOALS ================= -->
+<div class="view" id="view-goals">
+  <section id="goals">
+    <header class="section-title"><div><small>DREAM IT, THEN DO IT</small><h2>Goal tracker 🎯</h2></div></header>
+    <div class="panel">
+      <form id="goalForm" class="inline">
+        <input id="goalText" required placeholder="A goal you want to reach">
+        <button class="primary">Add goal</button>
+      </form>
+      <div id="goalsList" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= INSIGHTS ================= -->
+<div class="view" id="view-insights">
+
+  <section>
+    <header class="section-title"><div><small>HOW YOU'RE DOING</small><h2>Analytics 📊</h2></div></header>
+    <div id="anaCards" class="panel report four"></div>
+  </section>
+  <section>
+    <header class="section-title"><div><small>DAILY</small><h2>Daily productivity (last 7 days)</h2></div></header>
+    <div class="panel"><div id="dailyChart" class="bars"></div></div>
+  </section>
+  <section>
+    <header class="section-title"><div><small>MONTHLY</small><h2>Monthly completion (last 6 months)</h2></div></header>
+    <div class="panel"><div id="monthlyChart" class="bars"></div></div>
+  </section>
+
+  <div class="twocol"><section id="challenges">
+      <header class="section-title"><div><small>DAILY & WEEKLY</small><h2>Challenges 🎯</h2></div></header>
+      <div class="panel"><h3>Today</h3><div id="dailyCh" class="stack"></div><h3 class="mt">This week</h3><div id="weeklyCh" class="stack"></div></div>
+    </section> <section id="rewards">
+    <header class="section-title"><div><small>CELEBRATE YOUR EFFORT</small><h2>XP & rewards 🏆</h2></div></header>
+    <div class="panel">
+      <b id="level">Level 1</b>
+      <p id="xpText">0 XP</p>
+      <div class="progress"><span id="xpBar"></span></div>
+      <div id="badges" class="badges"></div>
+    </div>
+  </section></div>
+  <section id="insights">
+    <header class="section-title"><div><small>LOOK HOW FAR YOU'VE COME</small><h2>Weekly report 📊</h2></div></header>
+    <div class="panel report">
+      <div>Completed this week <b id="weekDone">0</b></div>
+      <div>Completion rate <b id="weekRate">0%</b></div>
+      <div>Habits checked today <b id="weekHabits">0</b></div>
+    </div>
+  </section>
+  <div class="twocol"><section id="mood">
+    <header class="section-title"><div><small>CHECK IN WITH YOURSELF</small><h2>Mood tracker 🌈</h2></div></header>
+    <div class="panel">
+      <p>How are you feeling today?</p>
+      <div id="moods" class="moods">
+        <button data-mood="Happy">😊</button>
+        <button data-mood="Calm">😌</button>
+        <button data-mood="Okay">🙂</button>
+        <button data-mood="Tired">😴</button>
+        <button data-mood="Stressed">🥺</button>
+      </div>
+      <p id="moodText">Your feelings matter. Be kind to yourself. 💗</p>
+    </div>
+  </section> <section id="assistant">
+    <header class="section-title"><div><small>A LITTLE STUDY NUDGE</small><h2>Study assistant 📚</h2></div></header>
+    <div class="panel">
+      <button id="suggest" class="primary">Suggest my next step</button>
+      <p id="suggestion" class="suggestion">Your next step will appear here.</p>
+    </div>
+  </section></div>
+</div>
+
+<!-- ================= PROFILE ================= -->
+<div class="view" id="view-profile">
+  <section id="profile">
+    <header class="section-title"><div><small>YOUR LITTLE SPACE</small><h2>Profile 🪞</h2></div></header>
+    <div class="panel">
+      <div class="profile">
+        <img id="avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' rx='40' fill='%23473550'/%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' font-size='38'%3E🌸%3C/text%3E%3C/svg%3E">
+        <div><b id="profileDisplay">Your name</b><p id="bioDisplay">Add a little introduction.</p></div>
+      </div>
+      <form id="profileForm">
+        <label>Name<input id="profileName"></label>
+        <label>Email<input id="profileEmail" type="email"></label>
+        <label>Bio<textarea id="bio"></textarea></label>
+        <label>Photo<input id="photo" type="file" accept="image/*"></label>
+        <button class="primary">Save profile</button>
+      </form>
+    </div>
+  </section>
+  <section id="appearance">
+    <header class="section-title"><div><small>MAKE IT YOURS</small><h2>Appearance 🎨</h2></div></header>
+    <div class="panel">
+      <label>Theme
+        <select id="theme" aria-label="Choose website theme">
+          <option value="default">Midnight Rose</option>
+          <option value="lavender">Lavender Dream</option>
+          <option value="peach">Peach Cream</option>
+          <option value="light">Cotton Candy</option>
+          <option value="mint">Mint Garden</option>
+          <option value="ocean">Ocean Breeze</option>
+          <option value="sunset">Sunset Glow</option>
+          <option value="forest">Forest Calm</option>
+        </select>
+      </label>
+      <b class="mt">Pick a look</b>
+      <div id="themeGrid" class="themegrid"></div>
+      <b class="mt">Dashboard cards (show / hide)</b>
+      <div id="cardList" class="chips"></div>
+    </div>
+  </section>
+  <section id="backup">
+    <header class="section-title"><div><small>KEEP YOUR PROGRESS SAFE</small><h2>Backup & recycle bin 🧺</h2></div></header>
+    <div class="panel">
+      <p>Save a copy of your tasks and diary, and restore it whenever needed.</p>
+      <button id="export" class="primary">Download backup</button>
+      <label class="soft upload">Restore backup<input id="import" type="file" accept="application/json"></label>
+      <p class="hint">Saved in this browser. Cloud backup needs a connected backend or cloud service.</p>
+      <h3>Recently deleted</h3>
+      <div id="trash" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<footer>Made with little steps &amp; lots of love 🪷 TaskBloom</footer>
 </main>
 </div>
 
-<script src="script.js"></script>
+<div id="toast" role="status"></div>
 </body>
 </html>
