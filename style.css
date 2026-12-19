@@ -523,3 +523,55 @@ body.theme-light .greet h1 b { color: #e0589f; }
 .who { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; font-size: 14px; }
 #topName { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 520px) { #topName { display: none; } }
+
+/* ================= ALIGNMENT POLISH ================= */
+.section-title small { display: block; font-size: 10px; letter-spacing: 1.4px; color: var(--accent); font-weight: 900; margin-bottom: 2px; }
+.section-title { margin-bottom: 14px; }
+
+/* task form: clean rows */
+.formgrid .wide { grid-column: 1 / -1; }
+.formgrid .primary { height: 44px; font-size: 14px; }
+.formgrid label small { display: inline; font-weight: 600; opacity: .8; }
+
+/* dashboard: equal-height, evenly aligned columns */
+.dgrid { align-items: stretch; }
+.dcol > .card:last-child { flex: 1; }
+.card h3, .chead h3 { line-height: 1.2; }
+.tasks { display: flex; flex-direction: column; }
+.tasks #dashTasks { flex: 1; }
+.pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; padding-bottom: 2px; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { padding: 7px 13px; font-size: 13px; white-space: nowrap; flex: none; }
+.hbars { height: 170px; }
+.quote { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.quote .soft { align-self: flex-start; }
+
+/* mini pomodoro always fits its card */
+.minipomo { flex-wrap: wrap; justify-content: center; gap: 12px; }
+.miniclock { flex: 1 1 100%; text-align: center; }
+.pbtns { display: flex; gap: 12px; justify-content: center; }
+.round, .roundsoft { width: 48px; height: 48px; }
+
+/* two-column sections stretch evenly */
+.twocol { align-items: stretch; }
+.twocol > section { display: flex; flex-direction: column; }
+.twocol > section > .panel { flex: 1; }
+
+/* every page: same width + spacing */
+.main { max-width: 1400px; margin: 0 auto; }
+.view > section > .panel, .view > section > .kanban { width: 100%; }
+
+@media (max-width: 800px) {
+  .section-title { align-items: flex-start; }
+  .formgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar { flex-direction: column; }
+  .toolbar > * { width: 100%; }
+  .dgrid { gap: 16px; }
+  .dcol { gap: 16px; }
+  .card { padding: 16px; }
+  .hbars { height: 140px; }
+}
+
+[data-w="habits"] { display: flex; flex-direction: column; }
+[data-w="habits"] .hbars { flex: 1; height: auto; min-height: 150px; }
+.formgrid label > small { font-size: 10px; margin-top: -3px; }
