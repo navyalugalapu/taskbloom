@@ -66,7 +66,10 @@ const THEMES = [
   ["forest", "Forest Calm", "#8fdc8a", "#1b3123"]
 ];
 
-const save = () => localStorage.setItem(KEY, JSON.stringify(d));
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(d)); }
+  catch { toast("Storage is full or blocked. Download a backup."); }
+};
 
 function toast(message) {
   $("toast").textContent = message;
@@ -111,6 +114,7 @@ function streak() {
 }
 
 function stats() {
+  reports();
   renderDash();
   renderChallenges();
   renderAnalytics();
@@ -289,12 +293,22 @@ function sub(id, subId, checked) {
 function edit(id) {
   const task = d.tasks.find(t => t.id === id);
   if (!task) return;
-  const value = prompt("Edit task name:", task.title);
-
-  if (value?.trim()) task.title = value.trim();
-
-  save();
-  renderTasks();
+  const box = document.createElement("dialog");
+  box.className = "editbox";
+  box.innerHTML = `<form method="dialog"><label>Edit task name<input></label>
+    <div class="actions"><button class="primary" value="ok">Save</button><button class="soft" value="no">Cancel</button></div></form>`;
+  const input = box.querySelector("input");
+  input.value = task.title;
+  box.onclose = () => {
+    if (box.returnValue === "ok" && input.value.trim()) {
+      task.title = input.value.trim();
+      save();
+      renderTasks();
+    }
+    box.remove();
+  };
+  document.body.append(box);
+  box.showModal();
 }
 
 /* Move to recycle bin (can be restored) */
@@ -1477,4 +1491,36 @@ if ("Notification" in window && Notification.permission === "default") {
 
 setInterval(reminders, 30000);
 
+})();
+
+/* ---------- SPARKLES (tap or click on text, buttons, headings, cards) ---------- */
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const HIT = "h1,h2,h3,p,b,span,small,label,a,button,summary,em,li,article,.card,.panel,.item,.task,.entry,.drow,.day";
+  const ICONS = ["✨", "✦", "♡", "🌸"];
+  let from = null, live = 0;
+
+  addEventListener("pointerdown", e => from = [e.clientX, e.clientY], {capture: true, passive: true});
+  addEventListener("pointerup", e => {
+    // a finger that moved is scrolling, not tapping
+    if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) return;
+    if (still.matches || !e.target.closest(HIT) || e.target.closest("input,select,textarea")) return;
+    const host = e.target.closest("dialog") || document.fullscreenElement || document.body;
+    for (let i = 0; i < 7 && live < 42; i++) {
+      const s = document.createElement("i");
+      s.className = "spark";
+      s.setAttribute("aria-hidden", "true");
+      s.textContent = ICONS[Math.floor(Math.random() * ICONS.length)];
+      s.style.left = e.clientX + "px";
+      s.style.top = e.clientY + "px";
+      s.style.fontSize = 10 + Math.random() * 9 + "px";
+      host.append(s);
+      live++;
+      const a = Math.PI * 2 * i / 7 + Math.random(), r = 24 + Math.random() * 30;
+      s.animate([
+        {transform: "translate(-50%,-50%) scale(.3)", opacity: 1},
+        {transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r}px)) scale(1.1) rotate(${Math.random() * 120 - 60}deg)`, opacity: 0}
+      ], {duration: 650 + Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)"}).onfinish = () => { s.remove(); live--; };
+    }
+  }, {capture: true, passive: true});
 })();
