@@ -1,302 +1,501 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memory Club 🧸</title>
-<meta name="claude:search" content="Memory Club is a cute dark-themed memory gaming dashboard with Memory Match, ten mini games, game modes, friend challenge links, achievements, statistics, a local leaderboard and settings. Progress is saved in the browser. Sparkle cursor effects and six colour themes.">
-<link rel="stylesheet" href="style.css">
-<meta name="theme-color" content="#2b1f1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TaskBloom | My Productivity Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
-<body data-theme="cocoa">
-<div class="app">
-  <header class="topbar">
-    <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false">☰</button>
-    <div class="brand">✿ memory<span>club</span></div>
-    <span class="top-xp">✨ <b id="mxp">0</b> XP</span>
-  </header>
-  <div id="scrim" class="scrim"></div>
+<body>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">✿ memory<span>club</span><small>PLAY • THINK • SMILE</small></div>
-    <div class="mini-profile"><span id="sideAvatar">🐰</span><b id="sideName">Player</b></div>
-    <nav>
-      <a href="#home">🏠 Home</a>
-      <a href="#play">🎮 Play Games</a>
-      <a href="#modes">🧩 Game Modes</a>
-      <a href="#friend">💌 Challenge a Friend</a>
-      <a href="#achievements">🏆 Achievements</a>
-      <a href="#stats">📊 Statistics</a>
-      <a href="#leaderboard">🏅 Leaderboard</a>
-      <a href="#preferences">⚙️ Settings</a>
-    </nav>
-    <div class="side-note">🌟<b>A little play<br>makes a bright day!</b><small>Keep your brain sparkling.</small></div>
-  </aside>
+<aside class="side">
+  <a class="brand" href="#v-home">🌸 TaskBloom <span>♡</span></a>
+  <nav>
+    <a href="#v-home" data-view="home"><em>🏠</em><span>Dashboard</span></a>
+    <a href="#v-tasks" data-view="tasks"><em>✅</em><span>Tasks</span></a>
+    <a href="#v-board" data-view="board"><em>🗂️</em><span>Board</span></a>
+    <a href="#v-calendar" data-view="calendar"><em>📅</em><span>Calendar</span></a>
+    <a href="#v-focus" data-view="focus"><em>🍅</em><span>Focus</span></a>
+    <a href="#v-habits" data-view="habits"><em>🌿</em><span>Habits</span></a>
+    <a href="#v-notes" data-view="notes"><em>📝</em><span>Notes</span></a>
+    <a href="#v-diary" data-view="diary"><em>📔</em><span>Diary</span></a>
+    <a href="#v-goals" data-view="goals"><em>🎯</em><span>Goals</span></a>
+    <a href="#v-insights" data-view="insights"><em>📊</em><span>Insights</span></a>
+    <a href="#v-profile" data-view="profile"><em>🪞</em><span>Profile</span></a>
+  </nav>
+  <div class="lotus">🪷</div>
+</aside>
 
-  <main>
-    <!-- 1 HOME -->
-    <section class="view" id="home">
-      <div class="top-header panel">
-        <div class="welcome">
-          <small class="eyebrow">YOUR HAPPY PLACE ✨</small>
-          <h1>Hey, <span id="helloName">Player</span>! <span id="helloAvatar">🐰</span></h1>
-          <p>Ready for a little memory magic?</p>
-        </div>
-        <button class="primary" id="quickPlay">▶ Quick Play</button>
-      </div>
-      <div class="tiles">
-        <article class="tile">✨<div><small>TOTAL XP</small><b id="xp">0</b></div></article>
-        <article class="tile">🚀<div><small>LEVEL</small><b id="levelTile">1</b></div></article>
-        <article class="tile">🔥<div><small>STREAK</small><b id="streak">0 days</b></div></article>
-        <article class="tile">🏅<div><small>BEST SCORE</small><b id="best">—</b></div></article>
-        <article class="tile">🎲<div><small>GAMES</small><b id="gamesT">0</b></div></article>
-        <article class="tile">🪙<div><small>COINS</small><b id="coinsT">0</b></div></article>
-      </div>
-      <div class="two">
-        <section class="panel">
-          <h3>Level journey 🚀</h3>
-          <div class="level"><b id="level">1</b><div><strong id="levelName">Little learner</strong><small id="levelText">0 / 100 XP</small></div></div>
-          <div class="track"><div id="xpProgress"></div></div>
-          <p class="tiny" id="dailyText"></p>
-        </section>
-        <section class="panel">
-          <h3>Recent activity 🕒</h3>
-          <div id="recent" class="list"></div>
-        </section>
-      </div>
-      <div class="quick">
-        <a class="dash-card" href="#play"><span>🎮</span><b>Play Games</b></a>
-        <a class="dash-card" href="#play" id="homeDaily"><span>📅</span><b>Daily Challenge</b></a>
-        <a class="dash-card" href="#modes"><span>🧩</span><b>Game Modes</b></a>
-        <a class="dash-card" href="#friend"><span>💌</span><b>Challenge</b></a>
-        <a class="dash-card" href="#achievements"><span>🏆</span><b>Achievements</b></a>
-        <a class="dash-card" href="#stats"><span>📊</span><b>Statistics</b></a>
-        <a class="dash-card" href="#leaderboard"><span>🏅</span><b>Leaderboard</b></a>
-        <a class="dash-card" href="#preferences"><span>⚙️</span><b>Settings</b></a>
-      </div>
-    </section>
-
-    <!-- 2 PLAY -->
-    <section class="view hidden" id="play">
-      <div class="panel">
-        <div class="tabs">
-          <button class="tab active" data-tab="mmPane">🧠 Memory Match</button>
-          <button class="tab" data-tab="miniPane">🎯 Mini Games</button>
-          <button class="tab" data-tab="dailyPane">📅 Daily</button>
-        </div>
-
-        <div id="mmPane">
-          <div class="controls">
-            <label>Difficulty
-              <select id="difficulty"><option value="easy">Easy · 8 pairs</option><option value="medium">Medium · 10 pairs</option><option value="hard">Hard · 12 pairs</option></select>
-            </label>
-            <label>Mode
-              <select id="mode"><option value="solo">Classic / Solo</option><option value="duo">Two players</option><option value="treasure">💎 Treasure hunt</option><option value="timed">⏱ Timed challenge</option></select>
-            </label>
-            <label>Cards
-              <select id="cardTheme"><option value="animals">Cute animals</option><option value="food">Yummy treats</option><option value="space">Space buddies</option><option value="nature">Nature magic</option></select>
-            </label>
-          </div>
-          <div class="turnline"><b id="turn">🐰 Player</b><span id="timer">⏳ 01:30</span><span id="moves">0 moves</span></div>
-          <div class="track"><div id="progress"></div></div>
-          <div class="treasure-note hidden" id="treasureNote">💎 One hidden pair is the treasure. Find it for +25 bonus XP!</div>
-          <div class="board-wrap">
-            <div id="board" class="board"></div>
-            <div id="pauseCover" class="pause-cover hidden"><div>⏸️</div><h3>Game paused</h3><button id="resumeBtn" class="primary">Resume game</button></div>
-          </div>
-          <p id="message" class="message">Pick two cards and find their twins!</p>
-          <div class="actions">
-            <button id="hintBtn" class="soft">💡 Hint <b id="hints">3</b></button>
-            <button id="timeBtn" class="soft">⏰ +15s <b id="boosts">1</b></button>
-            <button id="pauseBtn" class="soft">⏸ Pause</button>
-            <button id="newBtn" class="primary">↻ New game</button>
-          </div>
-        </div>
-
-        <div id="miniPane" class="hidden">
-          <label class="mini-diff">Mini-game level <select id="miniDiff" class="slim"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
-          <div id="miniGrid" class="game-cards">
-            <button class="game-card blue" data-mini="number"><span class="game-icon">🔢</span><b>Number Memory</b><small>Remember the number</small></button>
-            <button class="game-card pink" data-mini="color"><span class="game-icon">🌈</span><b>Color Genius</b><small>Repeat the pattern</small></button>
-            <button class="game-card yellow" data-mini="tap"><span class="game-icon">⚡</span><b>Quick Tap</b><small>Tap as fast as you can</small></button>
-            <button class="game-card mint" data-mini="math"><span class="game-icon">🧮</span><b>Math Sprint</b><small>Solve it quickly</small></button>
-            <button class="game-card lilac" data-mini="word"><span class="game-icon">🔤</span><b>Word Scramble</b><small>Unscramble the word</small></button>
-            <button class="game-card coral" data-mini="odd"><span class="game-icon">🔍</span><b>Odd One Out</b><small>Spot the different emoji</small></button>
-            <button class="game-card sky" data-mini="react"><span class="game-icon">🚦</span><b>Reaction Rush</b><small>Tap when it turns green</small></button>
-            <button class="game-card sand" data-mini="missing"><span class="game-icon">🫣</span><b>Missing Emoji</b><small>Which one vanished?</small></button>
-            <button class="game-card rose2" data-mini="guess"><span class="game-icon">🎯</span><b>Number Guess</b><small>Higher or lower?</small></button>
-            <button class="game-card sage" data-mini="typing"><span class="game-icon">⌨️</span><b>Speed Typer</b><small>Type the words fast</small></button>
-          </div>
-          <button id="miniBack" class="soft hidden">← All mini games</button>
-          <div class="mini-stage hidden" id="miniStage" aria-live="polite"></div>
-        </div>
-
-        <div id="dailyPane" class="hidden">
-          <div class="panel-title"><div><small class="eyebrow">SAME PUZZLE FOR EVERYONE</small><h2>📅 Daily Challenge</h2></div><span class="pill" id="dailyNum">#1</span></div>
-          <p class="muted" id="dailyInfo"></p>
-          <div class="actions left"><button id="dailyPlay" class="primary">▶ Play today's challenge</button><button id="dailyShare" class="soft" disabled>📤 Share result</button></div>
-          <p class="tiny" id="dailyStatus"></p>
-          <h3 style="margin-top:12px">Your recent dailies</h3><div id="dailyHist" class="list"></div>
-          <h3 style="margin-top:12px">🌍 Today's online board</h3><div id="dailyOnline" class="list"><p class="muted tiny">Sign in under Challenge a Friend to join the online daily board.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 MODES -->
-    <section class="view hidden" id="modes">
-      <div class="panel"><small class="eyebrow">HOW DO YOU WANT TO PLAY?</small><h2>🧩 Game Modes</h2></div>
-      <div class="modes-grid">
-        <article class="panel mode-card"><span>🧸</span><h3>Classic / Solo</h3><p class="muted">Match every pair before the clock runs out. Fewer moves and more time left means a higher score.</p><button class="primary" data-mode="solo">Play Classic</button></article>
-        <article class="panel mode-card"><span>👯</span><h3>Two Player</h3><p class="muted">Take turns on one device. A match keeps your turn, a miss passes it. Most pairs wins.</p><button class="primary" data-mode="duo">Play Two Player</button></article>
-        <article class="panel mode-card"><span>💎</span><h3>Treasure Hunt</h3><p class="muted">One secret pair is the treasure. Find it for +25 bonus XP.</p><button class="primary" data-mode="treasure">Start Hunt</button></article>
-        <article class="panel mode-card"><span>⏱</span><h3>Timed Challenge</h3><p class="muted">Only 60 seconds on any difficulty. Time left counts double in your score.</p><button class="primary" data-mode="timed">Start Timed</button></article>
-      </div>
-    </section>
-
-    <!-- 4 FRIEND -->
-    <section class="view hidden" id="friend">
-      <div class="two">
-        <section class="panel">
-          <h3>💌 Create a challenge</h3>
-          <p class="muted">Uses your current difficulty, mode and card theme plus your best score. Send the link or code to a friend.</p>
-          <div class="actions left"><button id="makeChallenge" class="primary">Create challenge</button><button id="copyChallenge" class="soft" disabled>Copy link</button></div>
-          <p class="tiny">Code: <b id="chCode">—</b></p>
-          <p class="tiny wrap" id="chLink">Your link will appear here.</p>
-        </section>
-        <section class="panel">
-          <h3>🎟️ Join a challenge</h3>
-          <input id="joinInput" placeholder="Paste a code or link">
-          <div class="actions left"><button id="joinBtn" class="primary">Join</button></div>
-          <div id="chDetails" class="muted tiny">No active challenge.</div>
-        </section>
-      </div>
-      <section class="panel">
-        <h3>📜 Challenge history</h3>
-        <div id="chHistory" class="list"></div>
-        <p class="tiny">Challenges are link-based. Scores are not synced online: your friend's score is the one stored in the link. Live multiplayer would need a backend (see notes in script.js).</p>
-      </section>
-    
-      <section class="panel" id="social">
-        <h3>👥 Friends &amp; Leagues</h3>
-        <div id="onlineOff"><p class="muted">Online features (accounts, friend codes, leagues, online leaderboards, cloud save) need a free Supabase project. They are <b>not connected yet</b>: create one (free), run the SQL schema, then paste your project URL and anon key at the very top of <code>script.js</code>, and this panel switches on. Everything else works offline.</p></div>
-        <div id="onlineOn" class="hidden">
-          <div id="authBox"><div class="auth"><input id="authEmail" type="email" placeholder="Email" autocomplete="email"><input id="authPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"></div>
-            <div class="actions left"><button id="signInBtn" class="primary">Sign in</button><button id="signUpBtn" class="soft">Create account</button></div></div>
-          <p class="tiny" id="authMsg"></p>
-          <div id="acct" class="hidden">
-            <div class="row"><span>Your friend code<br><small>Share it so friends can add you</small></span><b id="myCode" style="font-size:18px;letter-spacing:1px">—</b></div>
-            <div class="actions left"><button id="copyCode" class="soft">Copy code</button><button id="signOutBtn" class="soft">Sign out</button></div>
-            <div id="conflictBox" class="row hidden"><span><b>Cloud progress found</b><br><small id="conflictText"></small></span><span class="actions"><button id="cloudUse" class="primary">Use cloud</button><button id="cloudKeep" class="soft">Keep this device</button></span></div>
-            <div class="auth" style="margin-top:12px"><input id="friendCode" placeholder="Friend's code, e.g. MC-AB12CD"><button id="addFriendBtn" class="primary">➕ Add friend</button></div>
-            <h3 id="leagueTitle" style="margin-top:12px">League</h3><div id="leagueBox" class="list"></div>
-            <h3 style="margin-top:12px">Friends this week</h3><div id="friendsRank" class="list"></div>
-            <h3 style="margin-top:12px">⚔️ My challenges</h3><div id="myChallenges" class="list"></div>
-          </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- 5 ACHIEVEMENTS -->
-    <section class="view hidden" id="achievements">
-      <div class="panel">
-        <div class="panel-title"><h2>🏆 Achievements</h2><span class="pill" id="achCount">0 / 9</span></div>
-        <div id="achGrid" class="ach-grid"></div>
-      </div>
-    </section>
-
-    <!-- 6 STATS -->
-    <section class="view hidden" id="stats">
-      <div class="tabs"><button class="tab active" data-st="statsOverview">📊 Overview</button><button class="tab" data-st="statsInsights">📈 Insights</button></div>
-      <div id="statsOverview">
-      <div class="panel"><h3>📊 My statistics</h3><div id="statTiles" class="stats-grid"></div></div>
-      <div class="two">
-        <section class="panel"><h3>Recent performance</h3><div id="performanceBars" class="performance-bars"></div><p class="tiny">Last 10 Memory Match scores.</p></section>
-        <section class="panel"><h3>Recent game history</h3><div id="statHistory" class="list"></div></section>
-      </div>
-    </div>
-      <div id="statsInsights" class="hidden">
-        <div class="two">
-          <section class="panel"><h3>📈 This week</h3><div id="weekChart" class="week-chart"></div><p class="muted tiny" id="weekSummary"></p></section>
-          <section class="panel"><h3>🧠 Skill levels</h3><div id="skills" class="skills"></div><p class="tiny">Estimated from your recent scores in each game.</p></section>
-        </div>
-        <div class="two" style="margin-top:14px">
-          <section class="panel"><h3>⭐ Best &amp; weakest</h3><div id="bestWorst" class="list"></div></section>
-          <section class="panel"><h3>🏆 Personal records</h3><div id="personalRecs" class="list"></div></section>
-        </div></div>
-    </section>
-
-    <!-- 7 LEADERBOARD -->
-    <section class="view hidden" id="leaderboard">
-      <div class="tabs"><button class="tab active" data-lbt="lbLocal">🏠 Local</button><button class="tab" data-lbt="lbOnlineWrap">🌍 Online</button></div>
-      <div id="lbLocal">
-      <div class="panel">
-        <div class="panel-title"><h3>🏅 Local leaderboard</h3>
-          <select id="lbFilter" class="slim"><option value="all">All time</option><option value="recent">Recent games</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
-        </div>
-        <p class="tiny">Local rankings: saved in this browser only, not shared online.</p>
-        <div id="lbSummary" class="lb-summary"></div>
-        <div id="lbList" class="list"></div>
-      </div>
-    </div>
-      <div id="lbOnlineWrap" class="hidden"><div class="panel">
-        <div class="panel-title"><h3>🌍 Online leaderboard</h3><select id="lbOnFilter" class="slim"><option value="week">This week (XP)</option><option value="all">All time (XP)</option><option value="friends">Friends</option><option value="daily">Today's daily</option></select></div>
-        <p class="tiny" id="lbOnNote">Sign in under Challenge a Friend to see the online board.</p><div id="lbOnline" class="list"></div></div></div>
-    </section>
-
-    <!-- 8 SETTINGS -->
-    <section class="view hidden" id="preferences">
-      <div class="settings-grid">
-        <section class="panel"><h3>👤 Profile</h3>
-          <label>Player name<input id="playerName" maxlength="16"></label>
-          <label>Avatar<select id="avatar"><option>🐰</option><option>🐻</option><option>🐸</option><option>🦊</option><option>🐼</option><option>🐱</option><option>🦄</option><option>🐧</option></select></label>
-          <p class="tiny" id="profileInfo"></p>
-        </section>
-        <section class="panel"><h3>🎨 Appearance</h3>
-          <label>Theme<select id="appTheme"><option value="cocoa">Cocoa Brown 🤎</option><option value="caramel">Caramel Latte 🍯</option><option value="midnight">Midnight Berry 🌙</option><option value="galaxy">Galaxy Purple 🔮</option><option value="forest">Dark Forest 🌲</option><option value="rose">Dark Rose 🌹</option><option value="cbsky">Colorblind-safe · Sky 🔵</option><option value="cbcontrast">High contrast · Gold ⚫</option></select></label>
-          <div class="switch-row"><span>Sparkles &amp; animations</span><button id="fxToggle" class="soft">On</button></div>
-          <div class="switch-row"><span>Sound</span><button id="soundToggle" class="soft">Off</button></div>
-        </section>
-        <section class="panel"><h3>🎮 Game preferences</h3>
-          <label>Default difficulty<select id="defDiff"><option value="easy">Easy · 8 pairs</option><option value="medium">Medium · 10 pairs</option><option value="hard">Hard · 12 pairs</option></select></label>
-          <label>Default card theme<select id="defCards"><option value="animals">Cute animals</option><option value="food">Yummy treats</option><option value="space">Space buddies</option><option value="nature">Nature magic</option></select></label>
-        </section>
-        <section class="panel"><h3>💾 Data</h3>
-          <p class="tiny">Progress saves automatically in this browser.</p>
-          <div class="stack"><button id="restoreBtn" class="soft">↺ Restore saved game</button><button id="clearBtn" class="soft">Clear game history</button><button id="resetBtn" class="soft danger">Reset all progress</button></div>
-        </section>
-      
-        <section class="panel" id="access"><h3>♿ Access &amp; app</h3>
-          <label>Text size<select id="textSize"><option value="0">Normal</option><option value="1">Large</option><option value="2">Extra large</option></select></label>
-          <div class="switch-row"><span>📳 Haptic feedback</span><button id="hapticsToggle" class="soft">On</button></div>
-          <div class="switch-row"><span>🔔 Daily reminder</span><button id="remindToggle" class="soft">Off</button></div>
-          <label>Reminder time<input id="remindTime" type="time" value="19:00"></label>
-          <p class="tiny" id="remindNote">Reminders show while Memory Club is open or installed on your phone.</p>
-          <div class="switch-row"><span id="installNote">📲 Install as an app</span><button id="installBtn" class="soft hidden">Install</button></div>
-        </section>
-      </div>
-    </section>
-  </main>
-</div>
-
-<div id="toast" class="toast"></div>
-<div id="winModal" class="overlay hidden">
-  <div class="win-box">
-    <div class="trophy" id="winIcon">🏆</div>
-    <small class="eyebrow" id="winEyebrow">YOU DID IT!</small>
-    <h2 id="winTitle">Brilliant matching!</h2>
-    <p id="winSummary"></p>
-    <div id="winRewards" class="win-rewards"></div>
-    <div id="winExtra"></div>
-    <div class="actions"><button id="againBtn" class="primary">Play again ✨</button><button id="closeWin" class="soft">Close</button></div>
+<div class="shell">
+<header class="top">
+  <div class="searchbox">
+    <span>🔍</span>
+    <input id="gsearch" placeholder="Search tasks, notes, diary..." autocomplete="off">
+    <div id="gresults" class="gresults" hidden></div>
   </div>
-</div>
-<div id="setupModal" class="overlay hidden"><div class="win-box setup">
-    <small class="eyebrow">WELCOME · STEP <span id="stepNo">1</span> OF 3</small>
-    <div class="step" data-s="1"><h2>Who's playing?</h2><label>Your name<input id="setName" maxlength="16" placeholder="Player"></label><label>Avatar<select id="setAvatar"><option>🐰</option><option>🐻</option><option>🐸</option><option>🦊</option><option>🐼</option><option>🐱</option><option>🦄</option><option>🐧</option></select></label></div>
-    <div class="step hidden" data-s="2"><h2>Make it yours</h2><label>Theme<select id="setTheme"></select></label><label>Text size<select id="setText"><option value="0">Normal</option><option value="1">Large</option><option value="2">Extra large</option></select></label></div>
-    <div class="step hidden" data-s="3"><h2>Almost done</h2><div class="switch-row"><span>🔊 Sound</span><button id="setSound" class="soft">Off</button></div><div class="switch-row"><span>📳 Haptics</span><button id="setHaptics" class="soft">On</button></div><div class="switch-row"><span>🔔 Daily reminder (7 pm)</span><button id="setRemind" class="soft">Off</button></div></div>
-    <div class="actions"><button id="stepBack" class="soft hidden">Back</button><button id="stepNext" class="primary">Next</button></div></div></div>
-<script src="script.js"></script>
+  <div class="themewrap"><button id="themeBtn" class="iconbtn" aria-label="Choose theme" title="Themes">🎨</button><div id="themeMenu" class="thememenu" hidden></div></div>
+  <button id="bell" class="iconbtn" aria-label="Reminders">🔔<i id="bellDot" class="dotred" hidden></i></button>
+  <button id="themeToggle" class="toggle" aria-label="Switch light and dark mode"><span>☀️</span><span>🌙</span><i></i></button>
+  <a href="#v-profile" class="who" aria-label="Profile"><img id="topAvatar" class="topav" alt="Profile" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' rx='40' fill='%23473550'/%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' font-size='38'%3E🌸%3C/text%3E%3C/svg%3E"><span id="topName">Navvulhuu</span></a>
+</header>
 
+<main class="main">
+
+<!-- ================= DASHBOARD ================= -->
+<div class="view" id="view-home">
+
+  <section class="hero2">
+    <div class="greet">
+      <h1><span id="greet">Good Morning,</span><br><b id="greetName">Navvulhuu</b> 🌸</h1>
+      <p>Make today productive and let your goals bloom! 💗</p>
+    </div>
+    <svg class="cat" viewBox="0 0 250 140" aria-hidden="true">
+      <rect x="8" y="104" width="170" height="26" rx="8" fill="#e7699d"/>
+      <rect x="22" y="82" width="150" height="24" rx="8" fill="#8f6fd1"/>
+      <rect x="36" y="62" width="130" height="22" rx="8" fill="#f2a0c6"/>
+      <ellipse cx="108" cy="54" rx="64" ry="26" fill="#fff1f4"/>
+      <circle cx="150" cy="42" r="26" fill="#fff8fa"/>
+      <path d="M130 24 l5 -20 l15 13z M160 16 l17 -12 l3 22z" fill="#fff1f4"/>
+      <path d="M139 38 q5 5 10 0 M158 38 q5 5 10 0" stroke="#7a4a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="48" r="4.5" fill="#ffb4cc"/><circle cx="168" cy="48" r="4.5" fill="#ffb4cc"/>
+      <rect x="190" y="72" width="38" height="40" rx="11" fill="#e98fb4"/>
+      <path d="M228 82 q17 4 0 22" stroke="#e98fb4" stroke-width="6" fill="none"/>
+      <text x="198" y="99" font-size="20">💗</text>
+      <text x="168" y="14" font-size="20" fill="#ff8fc2">♡</text>
+      <text x="10" y="40" font-size="18">✦</text><text x="34" y="22" font-size="12">✦</text>
+    </svg>
+    <svg class="branch" viewBox="0 0 300 140" aria-hidden="true">
+      <path d="M300 14 C 230 34 170 22 100 64" stroke="#6d3f55" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <text x="236" y="40" font-size="34">🌸</text><text x="188" y="56" font-size="40">🌸</text>
+      <text x="262" y="78" font-size="30">🌸</text><text x="130" y="82" font-size="30">🌸</text>
+      <text x="96" y="52" font-size="22">🌸</text>
+    </svg>
+  </section>
+
+  <section class="stats4">
+    <article><span>☑️</span><div><b id="total">0</b><p>Total Tasks</p></div></article>
+    <article><span>🌸</span><div><b id="completed">0</b><p>Completed</p></div></article>
+    <article><span>🔥</span><div><b id="streak">0 days</b><p>Streak</p></div></article>
+    <article><span>⭐</span><div><b id="xp">0 XP</b><p>Rewards</p></div></article>
+  </section>
+
+  <div class="dgrid">
+    <div class="dcol">
+      <section class="card diarycard" data-w="diary">
+        <div class="notebook"><span>🌸</span></div>
+        <div class="dtext"><h3>My Diary ✍️</h3><p id="diaryCount">Write, reflect and track your thoughts...</p></div>
+        <a class="go" href="#v-diary" aria-label="Open diary">→</a>
+      </section>
+      <section class="card" data-w="focus">
+        <h3>Today's Focus 🎯</h3>
+        <div class="ringrow"><div id="ring" class="ring"><div><b id="ringPct">0%</b></div></div><p id="ringText">No tasks for today</p></div>
+      </section>
+      <section class="card" data-w="habits">
+        <h3>Habit Success Rate</h3>
+        <div id="habitBars" class="hbars"></div>
+      </section>
+    </div>
+
+    <div class="dcol">
+      <section class="card tasks" data-w="tasks">
+        <div class="chead"><h3>My Tasks ✨</h3><a class="plus" href="#v-tasks" aria-label="Add task">＋</a></div>
+        <div id="dashChips" class="pills"></div>
+        <div id="dashTasks"></div>
+      </section>
+    </div>
+
+    <div class="dcol">
+      <section class="card" data-w="calendar">
+        <div class="chead"><h3>📅 Calendar</h3><a class="plus" href="#v-calendar" aria-label="Open calendar">＋</a></div>
+        <div class="minihead"><button id="miniPrev" class="mini">‹</button><b id="miniMonth"></b><button id="miniNext" class="mini">›</button></div>
+        <div class="minidays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="miniGrid" class="minigrid"></div>
+      </section>
+      <section class="card" data-w="pomo">
+        <h3>🍅 Pomodoro Focus</h3>
+        <div class="minipomo"><div id="miniClock" class="miniclock">25:00</div><div class="pbtns"><button id="miniStart" class="round">▶</button><button id="miniReset" class="roundsoft" aria-label="Reset">↻</button><a class="roundsoft" href="#v-focus" aria-label="Focus settings">⚙</a></div></div>
+      </section>
+      <section class="card quote" data-w="quote">
+        <h3>Daily Motivation 💗</h3>
+        <p id="quote">“Small consistent efforts create big results.”</p>
+        <button id="newQuote" class="soft">↻ New quote</button>
+      </section>
+    </div>
+  </div>
+
+  <div class="cozy">☀️ <b>Stay Cozy</b> ☁️ <span>💗💜💚💛💗</span></div>
+</div>
+
+<!-- ================= TASKS ================= -->
+<div class="view" id="view-tasks">
+  <section id="tasks">
+    <header class="section-title">
+      <div>
+        <small>YOUR TO-DO SPACE</small>
+        <h2>Task garden 🌷</h2>
+        <p>Break big goals into tiny steps.</p>
+      </div>
+    </header>
+
+    <div class="panel">
+      <form id="taskForm" class="formgrid">
+        <label class="wide">Task name
+          <input id="taskName" required placeholder="e.g. Complete DBMS assignment">
+        </label>
+
+        <label>Category
+          <select id="category">
+            <option>Study</option><option>Personal</option>
+            <option>Work</option><option>Health</option><option>Other</option>
+          </select>
+        </label>
+
+        <label>Priority
+          <select id="priority">
+            <option>Medium</option><option>High</option><option>Low</option>
+          </select>
+        </label>
+
+        <label>Due date
+          <input id="due" type="date">
+        </label>
+
+        <label>Reminder
+          <input id="reminder" type="datetime-local">
+        </label>
+
+        <label class="wide">Subtasks <small>(one per line)</small>
+          <textarea id="subtasks" rows="2" placeholder="Read chapter&#10;Make notes&#10;Revise"></textarea>
+        </label>
+
+        <button class="primary wide">＋ Add task</button>
+      </form>
+      <p class="hint">⏰ Reminders pop up while TaskBloom is open (plus a browser notification if you allow it). <b>♻ Move to bin</b> can be restored; <b>🗑 Delete forever</b> cannot.</p>
+
+      <div class="toolbar">
+        <input id="search" placeholder="⌕ Search tasks or subtasks...">
+        <select id="filter">
+          <option value="all">All tasks</option>
+          <option value="pending">Pending</option>
+          <option value="done">Completed</option>
+        </select>
+        <button id="clearDone" class="soft" type="button">Delete completed</button>
+      </div>
+
+      <div id="taskList" class="stack"></div>
+      <p id="empty" class="empty">Your task garden is waiting for its first seed. 🌱</p>
+    </div>
+  </section>
+</div>
+
+<!-- ================= BOARD ================= -->
+<div class="view" id="view-board">
+  <section id="board">
+    <header class="section-title">
+      <div><small>SEE YOUR PROGRESS</small><h2>Kanban board 🗂️</h2></div>
+    </header>
+    <div class="kanban">
+      <article><h3>🌱 To do</h3><div id="todo"></div></article>
+      <article><h3>🌼 In progress</h3><div id="doing"></div></article>
+      <article><h3>🌸 Done</h3><div id="done"></div></article>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CALENDAR ================= -->
+<div class="view" id="view-calendar">
+  <section id="calendar">
+    <header class="section-title row">
+      <div><small>PLAN AHEAD</small><h2>Calendar 🗓️</h2><p>Activity days glow softly.</p></div>
+      <div class="cal-nav">
+        <button id="prev" class="soft">←</button>
+        <b id="month"></b>
+        <button id="next" class="soft">→</button>
+      </div>
+    </header>
+    <div class="panel">
+      <div class="weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+        <span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div id="calendarGrid" class="calendar"></div>
+    </div>
+  </section>
+  <section id="planner">
+    <header class="section-title"><div><small>MAKE ROOM FOR WHAT MATTERS</small><h2>Daily planner ⏰</h2></div></header>
+    <div class="panel">
+      <form id="planForm" class="inline">
+        <input id="planTime" type="time" required>
+        <input id="planText" required placeholder="Activity">
+        <button class="primary">Add</button>
+      </form>
+      <div id="plans" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= FOCUS ================= -->
+<div class="view" id="view-focus">
+  <section id="pomodoro">
+    <header class="section-title"><div><small>FOCUS TIME</small><h2>Pomodoro 🍅</h2></div></header>
+    <div class="panel center">
+      <div class="modes">
+        <button data-min="25" class="active">Focus</button>
+        <button data-min="5">Short break</button>
+        <button data-min="15">Long break</button>
+      </div>
+      <div id="clock">25:00</div>
+      <p id="timerStatus">One thing at a time. You’ve got this!</p>
+      <button id="start" class="primary">Start</button>
+      <button id="reset" class="soft">Reset</button>
+      <p class="btnrow"><button id="sound" class="soft">♫ Focus sound: Off</button><button id="fs" class="soft">⛶ Full screen</button><button id="zen" class="soft">🧘 Distraction-free</button></p>
+    </div>
+  </section>
+  <section id="sessions">
+    <header class="section-title"><div><small>YOUR FOCUS LOG</small><h2>Session history 🕒</h2></div></header>
+    <div class="panel"><p id="sessionStats" class="hint"></p><div id="sessionList" class="stack"></div></div>
+  </section>
+</div>
+
+<!-- ================= HABITS ================= -->
+<div class="view" id="view-habits">
+  <section id="habits">
+    <header class="section-title"><div><small>TINY DAILY WINS</small><h2>Habit tracker 🌿</h2></div></header>
+    <div class="panel">
+      <form id="habitForm" class="inline">
+        <input id="habitName" required placeholder="Add a habit...">
+        <button class="primary">Add</button>
+      </form>
+      <div id="habitsList" class="stack"></div>
+    </div>
+  </section>
+  <section id="water">
+    <header class="section-title"><div><small>STAY HYDRATED</small><h2>Water tracker 💧</h2></div></header>
+    <div class="panel win">
+      <div class="wintitle"><span>water tracker</span><i></i></div>
+      <div id="waterDrops" class="drops"></div>
+      <p id="waterText" class="center hint"></p>
+    </div>
+  </section>
+</div>
+
+<!-- ================= NOTES ================= -->
+<div class="view" id="view-notes">
+  <section id="notes">
+    <header class="section-title"><div><small>SAVE YOUR THOUGHTS</small><h2>Quick notes 📝</h2></div></header>
+    <div class="panel">
+      <form id="noteForm" class="stack form-gap">
+        <input id="noteTitle" required placeholder="Note title">
+        <textarea id="noteText" required placeholder="Write a note..."></textarea>
+        <button class="primary">Save note</button>
+      </form>
+      <div id="notesList" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= DIARY ================= -->
+<div class="view" id="view-diary">
+
+  <div id="lock" class="panel lockbox" hidden>
+    <div class="lockicon">🔒</div>
+    <h2>Your diary is locked</h2>
+    <p class="hint">Enter your PIN to open it.</p>
+    <form id="unlockForm" class="inline">
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+      <button class="primary">Unlock</button>
+    </form>
+    <p id="lockMsg" class="hint"></p>
+  </div>
+
+  <div id="diaryWrap">
+    <details class="panel pin">
+      <summary>🔒 Diary privacy (PIN lock)</summary>
+      <p class="hint">A PIN hides your diary on screen. It is a privacy screen, not encryption: entries are still saved in this browser.</p>
+      <form id="pinForm" class="inline">
+        <input id="pinNew" type="password" inputmode="numeric" placeholder="New PIN (4+ characters)" autocomplete="new-password">
+        <button class="primary">Save PIN</button>
+        <button id="pinOff" class="soft" type="button">Remove PIN</button>
+        <button id="lockNow" class="soft" type="button">Lock now</button>
+      </form>
+    </details>
+
+    <section id="diarycal">
+      <header class="section-title row">
+        <div><small>MEMORIES</small><h2>Diary calendar 🗓️</h2><p id="memories"></p></div>
+        <div class="cal-nav"><button id="dprev" class="soft">←</button><b id="dmonth"></b><button id="dnext" class="soft">→</button></div>
+      </header>
+      <div class="panel">
+        <div class="weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="dcalGrid" class="calendar"></div>
+        <p class="hint"><span id="dayInfo"></span> <button id="dayClear" class="mini" type="button" hidden>Show all entries</button></p>
+        <b>Mood history</b>
+        <div id="moodHistory" class="moodhist"></div>
+      </div>
+    </section>
+
+    <section id="diary">
+    <header class="section-title"><div><small>YOUR PRIVATE PAGES</small><h2>My diary 📔</h2><p>Write about your day. Saved only in this browser.</p></div></header>
+    <div class="panel">
+      <form id="diaryForm" class="stack form-gap">
+        <div class="diary-row">
+          <label>Date <input id="diaryDate" type="date" required></label>
+          <label>Feeling
+            <select id="diaryMood">
+              <option value="😊">😊 Happy</option>
+              <option value="😌">😌 Calm</option>
+              <option value="🙂">🙂 Okay</option>
+              <option value="😴">😴 Tired</option>
+              <option value="🥺">🥺 Stressed</option>
+            </select>
+          </label>
+        </div>
+        <input id="diaryTitle" required placeholder="Entry title">
+        <textarea id="diaryText" rows="5" required placeholder="Dear diary..."></textarea>
+        <div class="actions">
+          <button class="primary" id="diarySave">Save entry</button>
+          <button class="soft" id="diaryCancel" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <input id="diarySearch" class="diary-search" placeholder="⌕ Search diary...">
+      <div id="diaryList" class="stack"></div>
+    </div>
+  </section>
+  </div>
+
+</div>
+
+<!-- ================= GOALS ================= -->
+<div class="view" id="view-goals">
+  <section id="goals">
+    <header class="section-title"><div><small>DREAM IT, THEN DO IT</small><h2>Goal tracker 🎯</h2></div></header>
+    <div class="panel">
+      <form id="goalForm" class="inline">
+        <input id="goalText" required placeholder="A goal you want to reach">
+        <button class="primary">Add goal</button>
+      </form>
+      <div id="goalsList" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= INSIGHTS ================= -->
+<div class="view" id="view-insights">
+
+  <section>
+    <header class="section-title"><div><small>HOW YOU'RE DOING</small><h2>Analytics 📊</h2></div></header>
+    <div id="anaCards" class="panel report four"></div>
+  </section>
+  <section>
+    <header class="section-title"><div><small>DAILY</small><h2>Daily productivity (last 7 days)</h2></div></header>
+    <div class="panel"><div id="dailyChart" class="bars"></div></div>
+  </section>
+  <section>
+    <header class="section-title"><div><small>MONTHLY</small><h2>Monthly completion (last 6 months)</h2></div></header>
+    <div class="panel"><div id="monthlyChart" class="bars"></div></div>
+  </section>
+
+  <div class="twocol"><section id="challenges">
+      <header class="section-title"><div><small>DAILY & WEEKLY</small><h2>Challenges 🎯</h2></div></header>
+      <div class="panel"><h3>Today</h3><div id="dailyCh" class="stack"></div><h3 class="mt">This week</h3><div id="weeklyCh" class="stack"></div></div>
+    </section> <section id="rewards">
+    <header class="section-title"><div><small>CELEBRATE YOUR EFFORT</small><h2>XP & rewards 🏆</h2></div></header>
+    <div class="panel">
+      <b id="level">Level 1</b>
+      <p id="xpText">0 XP</p>
+      <div class="progress"><span id="xpBar"></span></div>
+      <div id="badges" class="badges"></div>
+    </div>
+  </section></div>
+  <section id="insights">
+    <header class="section-title"><div><small>LOOK HOW FAR YOU'VE COME</small><h2>Weekly report 📊</h2></div></header>
+    <div class="panel report">
+      <div>Completed this week <b id="weekDone">0</b></div>
+      <div>Completion rate <b id="weekRate">0%</b></div>
+      <div>Habits checked today <b id="weekHabits">0</b></div>
+    </div>
+  </section>
+  <div class="twocol"><section id="mood">
+    <header class="section-title"><div><small>CHECK IN WITH YOURSELF</small><h2>Mood tracker 🌈</h2></div></header>
+    <div class="panel">
+      <p>How are you feeling today?</p>
+      <div id="moods" class="moods">
+        <button data-mood="Happy">😊</button>
+        <button data-mood="Calm">😌</button>
+        <button data-mood="Okay">🙂</button>
+        <button data-mood="Tired">😴</button>
+        <button data-mood="Stressed">🥺</button>
+      </div>
+      <p id="moodText">Your feelings matter. Be kind to yourself. 💗</p>
+    </div>
+  </section> <section id="assistant">
+    <header class="section-title"><div><small>A LITTLE STUDY NUDGE</small><h2>Study assistant 📚</h2></div></header>
+    <div class="panel">
+      <button id="suggest" class="primary">Suggest my next step</button>
+      <p id="suggestion" class="suggestion">Your next step will appear here.</p>
+    </div>
+  </section></div>
+</div>
+
+<!-- ================= PROFILE ================= -->
+<div class="view" id="view-profile">
+  <section id="profile">
+    <header class="section-title"><div><small>YOUR LITTLE SPACE</small><h2>Profile 🪞</h2></div></header>
+    <div class="panel">
+      <div class="profile">
+        <img id="avatar" alt="Profile photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='100%25' height='100%25' rx='40' fill='%23473550'/%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' font-size='38'%3E🌸%3C/text%3E%3C/svg%3E">
+        <div><b id="profileDisplay">Your name</b><p id="bioDisplay">Add a little introduction.</p></div>
+      </div>
+      <form id="profileForm">
+        <label>Name<input id="profileName"></label>
+        <label>Email<input id="profileEmail" type="email"></label>
+        <label>Bio<textarea id="bio"></textarea></label>
+        <label>Photo<input id="photo" type="file" accept="image/*"></label>
+        <button class="primary">Save profile</button>
+      </form>
+    </div>
+  </section>
+  <section id="appearance">
+    <header class="section-title"><div><small>MAKE IT YOURS</small><h2>Appearance 🎨</h2></div></header>
+    <div class="panel">
+      <label>Theme
+        <select id="theme" aria-label="Choose website theme">
+          <option value="default">Midnight Rose</option>
+          <option value="lavender">Lavender Dream</option>
+          <option value="peach">Peach Cream</option>
+          <option value="light">Cotton Candy</option>
+          <option value="mint">Mint Garden</option>
+          <option value="ocean">Ocean Breeze</option>
+          <option value="sunset">Sunset Glow</option>
+          <option value="forest">Forest Calm</option>
+        </select>
+      </label>
+      <b class="mt">Pick a look</b>
+      <div id="themeGrid" class="themegrid"></div>
+      <b class="mt">Dashboard cards (show / hide)</b>
+      <div id="cardList" class="chips"></div>
+    </div>
+  </section>
+  <section id="backup">
+    <header class="section-title"><div><small>KEEP YOUR PROGRESS SAFE</small><h2>Backup & recycle bin 🧺</h2></div></header>
+    <div class="panel">
+      <p>Save a copy of your tasks and diary, and restore it whenever needed.</p>
+      <button id="export" class="primary">Download backup</button>
+      <label class="soft upload">Restore backup<input id="import" type="file" accept="application/json"></label>
+      <p class="hint">Saved in this browser. Cloud backup needs a connected backend or cloud service.</p>
+      <h3>Recently deleted</h3>
+      <div id="trash" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<footer>Made with little steps &amp; lots of love 🪷 TaskBloom</footer>
+</main>
+</div>
+
+<div id="toast" role="status"></div>
 </body>
 </html>
