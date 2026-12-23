@@ -1,46 +1,21 @@
-🪷 TaskBloom ♡
+🪷 TaskBloom
 
-✨ Plan it. Do it. Bloom with it!
+🌷 Plan • Focus • Bloom ✨
 
-A cozy little productivity space to organize your tasks, build habits, track goals, write your thoughts, and make every day count. 🌷
+Your little corner of productivity! 💗
 
-🌸 Your little steps deserve to bloom into big achievements!
+Organize your tasks, build habits, track goals, and turn little steps into big achievements. 🌱
 
----
+🌸 Explore Here
 
-🌷 Explore TaskBloom
-
-🌐 "✨ Open TaskBloom – Start Blooming!" (https://navyalugalapu.github.io/taskbloom/)
-
----
-
-✨ Features
-
-- ✅ Task Manager – Add, edit, delete & organize tasks.
-- 🍅 Pomodoro Timer – Stay focused with productive sessions.
-- 📅 Calendar & Daily Planner – Plan your days.
-- 🌿 Habit Tracker – Build healthy daily habits.
-- 📔 Personal Diary – Save your thoughts and memories.
-- 🎯 Goal Tracker – Turn dreams into achievable goals.
-- 📊 Productivity Insights – Track your progress.
-- 🏆 XP & Rewards – Celebrate your little wins.
-- 🎨 Custom Themes – Make your space aesthetic.
-- 📝 Quick Notes – Save important ideas.
-- 🪞 Personal Profile – Customize your space.
-- 🧺 Backup & Recycle Bin – Keep your data safe.
+✨ "Step Into TaskBloom" (https://navyalugalapu.github.io/taskbloom/)
 
 💻 Built With
 
-🌐 HTML | 🎨 CSS | ⚡ JavaScript
+🌐 HTML • 🎨 CSS • ⚡ JavaScript
 
-🌸 A Little Note
+♡ Made with Love
 
-TaskBloom is created to make productivity feel simple, fun, and beautiful. Every small step matters!
+Created by Navya 🌷
 
----
-
-👩‍💻 Created By
-
-Navya 💗
-
-Keep growing, keep glowing, and keep blooming! 🪷✨
+Dream big, start small, and bloom every day! 🦋
