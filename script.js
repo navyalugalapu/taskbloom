@@ -1581,31 +1581,3 @@ setInterval(reminders, 30000);
     }
   }, {capture: true, passive: true});
 })();
-
-/* ---------- REFERENCE LAYOUT ON EVERY SCREEN ---------- */
-(() => {
-  const DESIGN = 1536, btn = document.getElementById("viewMode");
-  let big = false;
-  try { big = localStorage.getItem("taskbloom_view") === "big"; } catch {}
-  const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } })
-    .filter(r => r.media && /width/.test(r.media.mediaText)).map(r => [r, r.media.mediaText]);
-  function fit() {
-    const root = document.documentElement, w = root.clientWidth, phone = w < 900;
-    const exact = !(phone && big), z = exact ? Math.min(1, w / DESIGN) : 1;
-    rules.forEach(([r, text]) => r.media.mediaText = exact ? "not all" : text);
-    root.classList.toggle("exact", exact);
-    root.classList.toggle("tiny", z < .6);
-    root.style.setProperty("--unzoom", 1 / z);
-    document.body.style.zoom = z;
-    btn.hidden = !phone;
-    btn.textContent = big ? "🖥 Full layout" : "🔍 Bigger view";
-  }
-  btn.onclick = () => {
-    big = !big;
-    try { localStorage.setItem("taskbloom_view", big ? "big" : "full"); } catch {}
-    fit();
-    scrollTo(0, 0);
-  };
-  addEventListener("resize", fit);
-  fit();
-})();
