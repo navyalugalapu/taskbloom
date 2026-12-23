@@ -21,7 +21,9 @@ const base = {
 };
 
 let d;
+let firstVisit = false;
 try {
+  firstVisit = !localStorage.getItem(KEY);
   d = {...base, ...JSON.parse(localStorage.getItem(KEY) || "{}")};
   d.profile = {...base.profile, ...(d.profile || {})};
   if (!Array.isArray(d.diary)) d.diary = [];
@@ -38,6 +40,7 @@ function normalize() {
   d.layout = {hidden: [], order: [], fav: [], ...(d.layout || {})};
 }
 normalize();
+if (firstVisit) d.onboarded = false;
 
 /* XP can only be earned once per action, so toggling can't farm points */
 function award(key, points) {
@@ -1481,9 +1484,63 @@ Object.assign(window.TB, {
   }
 });
 
+/* ---------- WELCOME SCREEN ---------- */
+const blankAvatar = $("avatar").getAttribute("src");
+
+function openWelcome() {
+  $("wName").value = d.profile.name;
+  $("wEmail").value = d.profile.email;
+  $("wPhoto").value = "";
+  if (!$("welcome").open) $("welcome").showModal();
+}
+
+const shrink = file => new Promise((done, fail) => {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    const s = Math.min(1, 256 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * s);
+    c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    done(c.toDataURL("image/jpeg", 0.8));
+  };
+  img.onerror = fail;
+  img.src = url;
+});
+
+$("welcome").oncancel = e => { if (d.onboarded === false) e.preventDefault(); };
+$("welcomeForm").onsubmit = async event => {
+  event.preventDefault();
+  const name = $("wName").value.trim();
+  if (!name) { $("wName").value = ""; $("wName").reportValidity(); return; }
+  d.profile.name = name;
+  d.profile.email = $("wEmail").value.trim();
+  const file = $("wPhoto").files[0];
+  if (file) {
+    try { d.profile.photo = await shrink(file); }
+    catch { toast("Could not read that image"); }
+  }
+  d.onboarded = true;
+  save();
+  profile();
+  $("welcome").close();
+};
+$("wOpen").onclick = openWelcome;
+$("wReset").onclick = event => confirmClick(event.currentTarget, "Reset", () => {
+  d.profile = {...base.profile};
+  d.onboarded = false;
+  save();
+  $("avatar").src = $("topAvatar").src = blankAvatar;
+  profile();
+  openWelcome();
+});
+
 /* START APP */
 renderAll();
 showView();
+if (d.onboarded === false) openWelcome();
 
 if ("Notification" in window && Notification.permission === "default") {
   Notification.requestPermission();
@@ -1505,7 +1562,7 @@ setInterval(reminders, 30000);
     // a finger that moved is scrolling, not tapping
     if (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) return;
     if (still.matches || !e.target.closest(HIT) || e.target.closest("input,select,textarea")) return;
-    const host = e.target.closest("dialog") || document.fullscreenElement || document.body;
+    const host = e.target.closest("dialog") || document.fullscreenElement || document.documentElement;
     for (let i = 0; i < 7 && live < 42; i++) {
       const s = document.createElement("i");
       s.className = "spark";
@@ -1523,4 +1580,32 @@ setInterval(reminders, 30000);
       ], {duration: 650 + Math.random() * 250, easing: "cubic-bezier(.2,.7,.3,1)"}).onfinish = () => { s.remove(); live--; };
     }
   }, {capture: true, passive: true});
+})();
+
+/* ---------- REFERENCE LAYOUT ON EVERY SCREEN ---------- */
+(() => {
+  const DESIGN = 1536, btn = document.getElementById("viewMode");
+  let big = false;
+  try { big = localStorage.getItem("taskbloom_view") === "big"; } catch {}
+  const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } })
+    .filter(r => r.media && /width/.test(r.media.mediaText)).map(r => [r, r.media.mediaText]);
+  function fit() {
+    const root = document.documentElement, w = root.clientWidth, phone = w < 900;
+    const exact = !(phone && big), z = exact ? Math.min(1, w / DESIGN) : 1;
+    rules.forEach(([r, text]) => r.media.mediaText = exact ? "not all" : text);
+    root.classList.toggle("exact", exact);
+    root.classList.toggle("tiny", z < .6);
+    root.style.setProperty("--unzoom", 1 / z);
+    document.body.style.zoom = z;
+    btn.hidden = !phone;
+    btn.textContent = big ? "🖥 Full layout" : "🔍 Bigger view";
+  }
+  btn.onclick = () => {
+    big = !big;
+    try { localStorage.setItem("taskbloom_view", big ? "big" : "full"); } catch {}
+    fit();
+    scrollTo(0, 0);
+  };
+  addEventListener("resize", fit);
+  fit();
 })();
