@@ -26,7 +26,7 @@
     <a href="#v-insights" data-view="insights"><em>📊</em><span>Insights</span></a>
     <a href="#v-profile" data-view="profile"><em>🪞</em><span>Profile</span></a>
   </nav>
-  <div class="lotus">🪷</div>
+  <div class="lotus" role="img" aria-label="Pink lotus"></div>
 </aside>
 
 <div class="shell">
@@ -52,27 +52,8 @@
       <h1><span id="greet">Good Morning,</span><br><b id="greetName">Navvulhuu</b> 🌸</h1>
       <p>Make today productive and let your goals bloom! 💗</p>
     </div>
-    <svg class="cat" viewBox="0 0 250 140" aria-hidden="true">
-      <rect x="8" y="104" width="170" height="26" rx="8" fill="#e7699d"/>
-      <rect x="22" y="82" width="150" height="24" rx="8" fill="#8f6fd1"/>
-      <rect x="36" y="62" width="130" height="22" rx="8" fill="#f2a0c6"/>
-      <ellipse cx="108" cy="54" rx="64" ry="26" fill="#fff1f4"/>
-      <circle cx="150" cy="42" r="26" fill="#fff8fa"/>
-      <path d="M130 24 l5 -20 l15 13z M160 16 l17 -12 l3 22z" fill="#fff1f4"/>
-      <path d="M139 38 q5 5 10 0 M158 38 q5 5 10 0" stroke="#7a4a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <circle cx="140" cy="48" r="4.5" fill="#ffb4cc"/><circle cx="168" cy="48" r="4.5" fill="#ffb4cc"/>
-      <rect x="190" y="72" width="38" height="40" rx="11" fill="#e98fb4"/>
-      <path d="M228 82 q17 4 0 22" stroke="#e98fb4" stroke-width="6" fill="none"/>
-      <text x="198" y="99" font-size="20">💗</text>
-      <text x="168" y="14" font-size="20" fill="#ff8fc2">♡</text>
-      <text x="10" y="40" font-size="18">✦</text><text x="34" y="22" font-size="12">✦</text>
-    </svg>
-    <svg class="branch" viewBox="0 0 300 140" aria-hidden="true">
-      <path d="M300 14 C 230 34 170 22 100 64" stroke="#6d3f55" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <text x="236" y="40" font-size="34">🌸</text><text x="188" y="56" font-size="40">🌸</text>
-      <text x="262" y="78" font-size="30">🌸</text><text x="130" y="82" font-size="30">🌸</text>
-      <text x="96" y="52" font-size="22">🌸</text>
-    </svg>
+    <div class="cat" aria-hidden="true"></div>
+    <div class="branch" aria-hidden="true"></div>
   </section>
 
   <section class="stats4">
@@ -456,6 +437,7 @@
         <label>Photo<input id="photo" type="file" accept="image/*"></label>
         <button class="primary">Save profile</button>
       </form>
+      <div class="actions"><button id="wOpen" class="soft" type="button">Show welcome screen</button><button id="wReset" class="mini danger" type="button">Reset profile details</button></div>
     </div>
   </section>
   <section id="appearance">
@@ -496,6 +478,19 @@
 </main>
 </div>
 
+<dialog id="welcome" class="editbox welcome" aria-labelledby="wTitle">
+  <form id="welcomeForm">
+    <div class="wflower" aria-hidden="true">🪷</div>
+    <h2 id="wTitle">Welcome to TaskBloom</h2>
+    <p>Let’s make this little space yours ♡</p>
+    <label>Your name<input id="wName" required autocomplete="name"></label>
+    <label>Email (optional)<input id="wEmail" type="email" autocomplete="email"></label>
+    <label>Profile photo (optional)<input id="wPhoto" type="file" accept="image/*"></label>
+    <button class="primary">Let’s Bloom 🌸</button>
+  </form>
+</dialog>
+
+<button id="viewMode" type="button" hidden></button>
 <div id="toast" role="status"></div>
 </body>
 </html>
