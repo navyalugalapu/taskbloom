@@ -1,21 +1,30 @@
-🪷 TaskBloom
+<div align="center">
 
-🌷 Plan • Focus • Bloom ✨
+# 🌸 TaskBloom 🌸
 
-Your little corner of productivity! 💗
+*Your cozy little productivity garden* 🌷
 
-Organize your tasks, build habits, track goals, and turn little steps into big achievements. 🌱
+### [🪄 Step Into Your Blooming Space 🦋](https://navyalugalapu.github.io/taskbloom/)
 
-🌸 Explore Here
+</div>
 
-✨ "Step Into TaskBloom" (https://navyalugalapu.github.io/taskbloom/)
+---
 
-💻 Built With
+## ✨ What’s Inside
 
-🌐 HTML • 🎨 CSS • ⚡ JavaScript
+- ✅ **Tasks & Kanban** to plan your day
+- 🍅 **Pomodoro timer** to stay focused
+- 🌿 **Habits & water tracker** for tiny daily wins
+- 📔 **Diary, notes & moods** for your thoughts
+- 🎯 **Goals, XP & insights** to watch you grow
+- 🎨 **Dreamy themes** to match your vibe
 
-♡ Made with Love
+---
 
-Created by Navya 🌷
+<div align="center">
 
-Dream big, start small, and bloom every day! 🦋
+🌱 *Plant a task today, bloom tomorrow* 🌼
+
+**Created by Navya** 💗
+
+</div>
