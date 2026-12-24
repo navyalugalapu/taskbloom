@@ -1581,3 +1581,85 @@ setInterval(reminders, 30000);
     }
   }, {capture: true, passive: true});
 })();
+/* =====================================
+   TASKBLOOM - RESPONSIVE MOBILE NAV
+===================================== */
+
+(() => {
+  "use strict";
+
+  const sidebar = document.getElementById("sidebar");
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const closeBtn = document.getElementById("sidebarClose");
+  const overlay = document.getElementById("sidebarOverlay");
+
+  if (!sidebar || !menuBtn || !overlay) return;
+
+  function openSidebar() {
+    document.body.classList.add("nav-open");
+
+    menuBtn.setAttribute("aria-expanded", "true");
+    sidebar.setAttribute("aria-hidden", "false");
+
+    if (closeBtn) {
+      closeBtn.focus();
+    }
+  }
+
+  function closeSidebar() {
+    document.body.classList.remove("nav-open");
+
+    menuBtn.setAttribute("aria-expanded", "false");
+    sidebar.setAttribute("aria-hidden", "true");
+
+    menuBtn.focus();
+  }
+
+  menuBtn.addEventListener("click", () => {
+    const isOpen = document.body.classList.contains("nav-open");
+
+    if (isOpen) {
+      closeSidebar();
+    } else {
+      openSidebar();
+    }
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeSidebar);
+  }
+
+  overlay.addEventListener("click", closeSidebar);
+
+  // Close sidebar after selecting a navigation item
+  sidebar.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      if (window.innerWidth <= 899) {
+        closeSidebar();
+      }
+    });
+  });
+
+  // Close sidebar using Escape key
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      document.body.classList.contains("nav-open")
+    ) {
+      closeSidebar();
+    }
+  });
+
+  // Close sidebar when switching to desktop
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 899) {
+      document.body.classList.remove("nav-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // Initial state
+  sidebar.setAttribute("aria-hidden", "true");
+  menuBtn.setAttribute("aria-expanded", "false");
+
+})();
