@@ -1581,85 +1581,25 @@ setInterval(reminders, 30000);
     }
   }, {capture: true, passive: true});
 })();
-/* =====================================
-   TASKBLOOM - RESPONSIVE MOBILE NAV
-===================================== */
 
+
+/* ---------- PHONE MENU ---------- */
 (() => {
-  "use strict";
-
-  const sidebar = document.getElementById("sidebar");
-  const menuBtn = document.getElementById("mobileMenuBtn");
-  const closeBtn = document.getElementById("sidebarClose");
-  const overlay = document.getElementById("sidebarOverlay");
-
-  if (!sidebar || !menuBtn || !overlay) return;
-
-  function openSidebar() {
-    document.body.classList.add("nav-open");
-
-    menuBtn.setAttribute("aria-expanded", "true");
-    sidebar.setAttribute("aria-hidden", "false");
-
-    if (closeBtn) {
-      closeBtn.focus();
-    }
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement, shell = document.querySelector(".shell");
+  const phone = matchMedia("(max-width: 767px), (max-width: 950px) and (max-height: 500px)");
+  function setMenu(open, refocus) {
+    open = open && phone.matches;
+    root.classList.toggle("nav-open", open);
+    shell.inert = open;
+    $("navOpen").setAttribute("aria-expanded", open);
+    if (open) requestAnimationFrame(() => $("navClose").focus({preventScroll: true}));
+    else if (refocus) $("navOpen").focus({preventScroll: true});
   }
-
-  function closeSidebar() {
-    document.body.classList.remove("nav-open");
-
-    menuBtn.setAttribute("aria-expanded", "false");
-    sidebar.setAttribute("aria-hidden", "true");
-
-    menuBtn.focus();
-  }
-
-  menuBtn.addEventListener("click", () => {
-    const isOpen = document.body.classList.contains("nav-open");
-
-    if (isOpen) {
-      closeSidebar();
-    } else {
-      openSidebar();
-    }
-  });
-
-  if (closeBtn) {
-    closeBtn.addEventListener("click", closeSidebar);
-  }
-
-  overlay.addEventListener("click", closeSidebar);
-
-  // Close sidebar after selecting a navigation item
-  sidebar.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      if (window.innerWidth <= 899) {
-        closeSidebar();
-      }
-    });
-  });
-
-  // Close sidebar using Escape key
-  document.addEventListener("keydown", event => {
-    if (
-      event.key === "Escape" &&
-      document.body.classList.contains("nav-open")
-    ) {
-      closeSidebar();
-    }
-  });
-
-  // Close sidebar when switching to desktop
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 899) {
-      document.body.classList.remove("nav-open");
-      menuBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  // Initial state
-  sidebar.setAttribute("aria-hidden", "true");
-  menuBtn.setAttribute("aria-expanded", "false");
-
+  $("navOpen").onclick = () => setMenu(true);
+  $("navClose").onclick = $("navShade").onclick = () => setMenu(false, true);
+  $("sidebar").addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+  addEventListener("hashchange", () => setMenu(false));
+  addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("nav-open")) setMenu(false, true); });
+  phone.addEventListener("change", () => setMenu(false));
 })();
